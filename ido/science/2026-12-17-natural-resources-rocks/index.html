@@ -1,0 +1,937 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🪨 חוקרי הסלעים — חזרה למבחן במדעים</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  button { touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+  body {
+    font-family: "Rubik", "Arial Hebrew", "Segoe UI", Arial, sans-serif;
+    background: linear-gradient(180deg, #cdf1df 0%, #8bd3b2 45%, #43a07d 100%);
+    min-height: 100vh;
+    color: #17352a;
+    overflow-x: hidden;
+  }
+  .sun { position: fixed; top: 24px; left: 32px; width: 70px; height: 70px; border-radius: 50%;
+    background: radial-gradient(circle, #fff3c4, #ffc95e); box-shadow: 0 0 60px 20px rgba(255,200,90,.5);
+    animation: spin 40s linear infinite; z-index: 0; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .wave { position: fixed; bottom: 0; left: 0; right: 0; height: 90px; z-index: 0; opacity: .4;
+    background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 90"><path d="M0,55 C200,20 400,70 600,45 C800,20 1000,70 1200,45 L1200,90 L0,90 Z" fill="%23ffffff" opacity="0.35"/></svg>') repeat-x bottom;
+    background-size: 1200px 90px; }
+
+  .container { position: relative; z-index: 1; max-width: 680px; margin: 0 auto; padding: 20px 16px 120px; }
+
+  header { text-align: center; margin-bottom: 18px; }
+  header h1 { color: #123226; font-size: clamp(26px, 6vw, 40px); text-shadow: 0 2px 0 rgba(255,255,255,.4); }
+  header p { color: #1f5a45; font-size: 17px; margin-top: 6px; }
+
+  .scorebar { display: flex; justify-content: center; gap: 10px; margin: 14px 0 20px; flex-wrap: wrap; }
+  .chip { background: #fbfffc; border-radius: 999px; padding: 8px 16px; font-weight: 700; font-size: 16px;
+    box-shadow: 0 3px 0 rgba(15,60,45,.25); display: flex; align-items: center; gap: 6px; }
+
+  .card { background: #fbfffc; border-radius: 22px; padding: 22px; box-shadow: 0 8px 0 rgba(15,60,45,.22);
+    margin-bottom: 16px; animation: pop .25s ease; }
+  @keyframes pop { from { transform: scale(.96); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+  .menu-btn { display: flex; align-items: center; gap: 14px; width: 100%; text-align: right;
+    background: #fff; border: 3px solid transparent; border-radius: 18px; padding: 16px 18px; margin-bottom: 12px;
+    font-family: inherit; font-size: 18px; font-weight: 700; color: #17352a; cursor: pointer;
+    box-shadow: 0 5px 0 rgba(15,60,45,.22); transition: transform .12s, border-color .12s; }
+  .menu-btn:hover { transform: translateY(-2px); border-color: #2e9c77; }
+  .menu-btn:active { transform: translateY(2px); box-shadow: 0 2px 0 rgba(15,60,45,.22); }
+  .menu-btn .emoji { font-size: 34px; }
+  .menu-btn small { display: block; font-weight: 400; color: #4c6f61; font-size: 14px; margin-top: 2px; }
+
+  .q-count { text-align: center; color: #4c6f61; font-weight: 700; margin-bottom: 10px; }
+  .question { font-size: 21px; font-weight: 800; text-align: center; margin-bottom: 18px; line-height: 1.45; }
+
+  .answers { display: grid; gap: 10px; }
+  .ans { background: #eaf7f0; border: 3px solid #c9e6d8; border-radius: 14px; padding: 14px 16px;
+    font-family: inherit; font-size: 17px; font-weight: 600; color: #17352a; cursor: pointer; text-align: right;
+    transition: transform .1s, background .15s, border-color .15s; }
+  .ans:hover { transform: scale(1.02); border-color: #2e9c77; }
+  .ans.correct { background: #d8f2d0; border-color: #4caf50; animation: bounce .4s; }
+  .ans.wrong { background: #ffd9d9; border-color: #ff5252; animation: shake .4s; }
+  .ans:disabled { cursor: default; opacity: .85; }
+  @keyframes bounce { 30% { transform: scale(1.06); } 60% { transform: scale(.98); } }
+  @keyframes shake { 20% { transform: translateX(6px); } 40% { transform: translateX(-6px); } 60% { transform: translateX(4px); } 80% { transform: translateX(-4px); } }
+
+  .feedback { text-align: center; font-size: 17px; font-weight: 700; min-height: 54px; margin-top: 14px; line-height: 1.4; }
+  .feedback .fact { display: block; font-weight: 400; font-size: 15px; color: #4c6f61; margin-top: 4px; }
+
+  .big-btn { display: block; width: 100%; background: linear-gradient(180deg, #ffce63, #e8a62a);
+    color: #123226; border: none; border-radius: 16px; padding: 15px; font-family: inherit;
+    font-size: 19px; font-weight: 800; cursor: pointer; box-shadow: 0 5px 0 #a8731b; margin-top: 10px;
+    transition: transform .12s; }
+  .big-btn:hover { transform: translateY(-2px); }
+  .big-btn:active { transform: translateY(2px); box-shadow: 0 2px 0 #a8731b; }
+  .big-btn.secondary { background: #dff2e8; color: #1f5a45; box-shadow: 0 5px 0 #a9cdbb; }
+
+  .tf-wrap { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 16px; }
+  .tf-btn { border: none; border-radius: 16px; padding: 20px; font-family: inherit; font-size: 22px;
+    font-weight: 800; cursor: pointer; transition: transform .1s; box-shadow: 0 5px 0 rgba(15,60,45,.3); }
+  .tf-btn:active { transform: translateY(3px); box-shadow: 0 2px 0 rgba(15,60,45,.3); }
+  .tf-true { background: #c9f3cf; color: #156b2a; }
+  .tf-false { background: #ffd4d4; color: #8f1d1d; }
+  .timerbar { height: 12px; background: #dff2e8; border-radius: 999px; overflow: hidden; margin-bottom: 14px; }
+  .timerbar > div { height: 100%; width: 100%; background: linear-gradient(90deg, #4caf50, #ffce63, #ff5252);
+    border-radius: 999px; transition: width .1s linear; }
+
+  .memory-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+  @media (max-width: 520px) { .memory-grid { grid-template-columns: repeat(3, 1fr); } }
+  .mem-card { aspect-ratio: 3/3.4; perspective: 600px; cursor: pointer; border: none; background: none; padding: 0; }
+  .mem-inner { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; transition: transform .4s; }
+  .mem-card.flipped .mem-inner { transform: rotateY(180deg); }
+  .mem-face { position: absolute; inset: 0; backface-visibility: hidden; border-radius: 12px;
+    display: flex; align-items: center; justify-content: center; text-align: center; padding: 6px;
+    font-family: inherit; font-weight: 700; }
+  .mem-back { background: linear-gradient(135deg, #2e9c77, #1c6b52); color: #fff; font-size: 30px; }
+  .mem-front { background: #fff; border: 3px solid #2e9c77; transform: rotateY(180deg);
+    font-size: 12.5px; line-height: 1.3; color: #17352a; overflow: hidden; }
+  @media (max-width: 520px) {
+    .mem-front { font-size: 11.5px; padding: 4px; border-width: 2px; }
+    .sun { width: 44px; height: 44px; top: 12px; left: 12px; box-shadow: 0 0 36px 10px rgba(255,200,90,.4); }
+    header { padding: 0 56px; }
+    .container { padding-top: 14px; }
+  }
+  .mem-card.matched .mem-front { background: #d8f2d0; border-color: #4caf50; }
+  .mem-card.term .mem-front { background: #e8f8ef; }
+  .mem-card.matched.term .mem-front { background: #d8f2d0; }
+
+  .volcano-track { background: #fbfffc; border-radius: 22px; padding: 22px 18px 12px; margin-bottom: 14px;
+    box-shadow: 0 6px 0 rgba(15,60,45,.22); display: flex; align-items: center; gap: 10px; }
+  .volcano-track .side { font-size: 24px; }
+  .trail { position: relative; flex: 1; height: 14px; background: #dff2e8; border-radius: 999px; }
+  .trail-fill { position: absolute; top: 0; right: 0; bottom: 0; width: 0; border-radius: 999px;
+    background: linear-gradient(270deg, #4caf50, #ffce63); transition: width .6s ease; }
+  .climber { position: absolute; top: -26px; right: 0; font-size: 24px; transition: right .6s ease;
+    transform: translateX(50%); }
+
+  body.playing header { display: none; }
+  body.playing .scorebar { margin-top: 40px; }
+
+  .cov-title { font-weight: 800; font-size: 17px; text-align: center; margin-bottom: 12px; }
+  .cov-row { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; font-size: 14px; font-weight: 700; }
+  .cov-row .lbl { width: 112px; }
+  .cov-bar { flex: 1; height: 12px; background: #dff2e8; border-radius: 999px; overflow: hidden; }
+  .cov-bar > div { height: 100%; background: linear-gradient(90deg, #4caf50, #9be15d); border-radius: 999px; width: 0; transition: width .5s; }
+  .cov-pct { width: 56px; text-align: left; color: #4c6f61; }
+  .cov-total { text-align: center; margin-top: 6px; font-size: 15px; font-weight: 800; color: #156b2a; }
+  .reset-link { display: block; margin: 10px auto 0; background: none; border: none; color: #7fa697;
+    font-family: inherit; font-size: 13px; cursor: pointer; text-decoration: underline; }
+  .version-tag { text-align: center; color: #eafff5; font-size: 13px; margin-top: 12px; }
+  .home-page-link { display: block; text-align: center; margin-top: 8px; color: #eafff5; font-size: 14px; font-weight: 700; }
+
+  .menu-btn.locked { opacity: .6; cursor: not-allowed; }
+  .rv-topic { margin-bottom: 10px; border-radius: 14px; background: rgba(0,0,0,.035); padding: 4px 12px; }
+  .rv-topic summary { font-weight: 800; font-size: 16px; padding: 10px 0; cursor: pointer; }
+  .rv-topic summary .rv-count { float: left; font-weight: 700; color: #156b2a; }
+  .rv-item { padding: 8px 10px; border-radius: 10px; margin: 6px 0; font-size: 14.5px; line-height: 1.4; background: #e6f6e1; }
+  .rv-item.todo { background: rgba(0,0,0,.05); color: #8a8a8a; }
+  .rv-a { display: block; font-weight: 700; color: #156b2a; margin-top: 2px; }
+  .grade { font-size: 68px; font-weight: 800; line-height: 1.1; }
+  .ex-miss { background: #fff1f1; border-radius: 12px; padding: 10px 12px; margin: 8px 0; font-size: 14.5px; line-height: 1.45; }
+  .ex-miss b { color: #156b2a; }
+  .ex-miss s { color: #b23b3b; }
+  .party-backdrop { position: fixed; inset: 0; background: rgba(20,15,5,.6); z-index: 40; }
+  .party-overlay { position: fixed; inset: 0; z-index: 60;
+    display: flex; align-items: center; justify-content: center; padding: 18px; }
+  .party-card { background: #fffdf5; border-radius: 26px; padding: 26px 22px; max-width: 420px; width: 100%;
+    text-align: center; box-shadow: 0 10px 0 rgba(0,0,0,.3); animation: pop .35s ease; }
+  .party-card .big-emoji { font-size: 84px; display: block; animation: bounce .8s infinite; }
+  .party-card h2 { font-size: 24px; margin: 8px 0; }
+  .party-card p { font-size: 16px; line-height: 1.5; margin-bottom: 12px; opacity: .8; }
+
+  .open-answer { background: #eaf7f0; border-radius: 14px; padding: 14px 16px; margin-top: 14px; font-size: 16px;
+    line-height: 1.7; text-align: right; border: 2px solid #c9e6d8; }
+  .confetti { position: fixed; top: -12px; z-index: 50; font-size: 22px; animation: fall linear forwards; pointer-events: none; }
+  @keyframes fall { to { transform: translateY(110vh) rotate(720deg); } }
+
+  .result-card { text-align: center; }
+  .result-card .big-emoji { font-size: 72px; display: block; margin-bottom: 8px; animation: bounce .6s; }
+  .result-card h2 { font-size: 26px; margin-bottom: 8px; }
+  .result-card p { color: #4c6f61; font-size: 17px; margin-bottom: 14px; }
+  .stars { font-size: 36px; letter-spacing: 6px; margin-bottom: 10px; }
+
+  .home-link { position: fixed; top: 12px; right: 12px; z-index: 10; background: #fbfffc; border: none;
+    border-radius: 999px; padding: 10px 14px; font-family: inherit; font-weight: 800; font-size: 14px;
+    cursor: pointer; box-shadow: 0 4px 0 rgba(15,60,45,.25); color: #17352a; }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+<div class="sun"></div>
+<div class="wave"></div>
+<button class="home-link hidden" id="homeBtn" onclick="goHome()">🏕️ תפריט</button>
+
+<div class="container">
+  <header>
+    <h1>🪨 חוקרי הסלעים 🔬</h1>
+    <p>חזרה למבחן במדעים — משאבי טבע, סלעים וקרקעות. בהצלחה!</p>
+  </header>
+
+  <div class="scorebar">
+    <div class="chip">⭐ ניקוד: <span id="totalScore">0</span></div>
+    <div class="chip">🔥 רצף: <span id="streak">0</span></div>
+  </div>
+
+  <!-- ===== MENU ===== -->
+  <div id="screen-menu">
+    <div class="card">
+      <button class="menu-btn" onclick="startQuiz()">
+        <span class="emoji">⛏️</span>
+        <span>חופרים ומגלים<small>חידון עם 4 תשובות — כל תשובה נכונה מקרבת אתכם אל היהלום!</small></span>
+      </button>
+      <button class="menu-btn" onclick="startTF()">
+        <span class="emoji">⚡</span>
+        <span>נכון או לא נכון?<small>סיבוב מהיר נגד השעון — תחשבו מהר!</small></span>
+      </button>
+      <button class="menu-btn" onclick="startMemory()">
+        <span class="emoji">🪨</span>
+        <span>זיכרון מושגים<small>מצאו את הזוגות: מושג + הפירוש שלו</small></span>
+      </button>
+      <button class="menu-btn" onclick="startOpen()">
+        <span class="emoji">✍️</span>
+        <span>שאלות פתוחות<small>עונים בקול, בודקים מול התשובה ומסמנים אם ידעתם</small></span>
+      </button>
+      <button class="menu-btn" onclick="showReview()">
+        <span class="emoji">📖</span>
+        <span>מה כבר למדתי?<small>כל מה שעניתי עליו נכון — מסודר לפי נושאים</small></span>
+      </button>
+      <button class="menu-btn locked" id="examBtn" onclick="startExam()">
+        <span class="emoji" id="examEmoji">🔒</span>
+        <span>המבחן המסכם<small id="examSub"></small></span>
+      </button>
+    </div>
+    <div class="card">
+      <div class="cov-title">📚 כמה מהחומר כבר כיסית?</div>
+      <div class="cov-row"><span class="lbl">⛏️ חידון</span><div class="cov-bar"><div id="covQ"></div></div><span class="cov-pct" id="covQt"></span></div>
+      <div class="cov-row"><span class="lbl">⚡ נכון/לא נכון</span><div class="cov-bar"><div id="covT"></div></div><span class="cov-pct" id="covTt"></span></div>
+      <div class="cov-row"><span class="lbl">🪨 מושגים</span><div class="cov-bar"><div id="covP"></div></div><span class="cov-pct" id="covPt"></span></div>
+      <div class="cov-row"><span class="lbl">✍️ פתוחות</span><div class="cov-bar"><div id="covO"></div></div><span class="cov-pct" id="covOt"></span></div>
+      <div class="cov-total" id="covTotal"></div>
+      <div class="cov-total hidden" id="examLine" style="color:#8a5a00"></div>
+      <button class="reset-link" onclick="resetProgress()">איפוס התקדמות</button>
+    </div>
+    <div class="card" style="text-align:center; font-size:15px; color:#4c6f61;">
+      💡 טיפ: כל סיבוב מביא קודם שאלות שעוד לא ענית עליהן נכון — שחקו עד שהפסים מתמלאים!
+    </div>
+    <div class="version-tag" id="versionTag"></div>
+    <a class="home-page-link" href="../../../">🏠 לכל התרגולים</a>
+  </div>
+
+  <!-- ===== QUIZ ===== -->
+  <div id="screen-quiz" class="hidden">
+    <div class="volcano-track">
+      <span class="side">🎒</span>
+      <div class="trail">
+        <div class="trail-fill" id="trailFill"></div>
+        <span class="climber" id="climber">🧑‍🔬</span>
+      </div>
+      <span class="side">💎</span>
+    </div>
+    <div class="card">
+      <div class="q-count" id="quizCount"></div>
+      <div class="question" id="quizQ"></div>
+      <div class="answers" id="quizAnswers"></div>
+      <div class="feedback" id="quizFeedback"></div>
+      <button class="big-btn hidden" id="quizNext" onclick="nextQuizQ()">לשאלה הבאה ⬅️</button>
+    </div>
+  </div>
+
+  <!-- ===== TRUE/FALSE ===== -->
+  <div id="screen-tf" class="hidden">
+    <div class="card">
+      <div class="timerbar"><div id="tfTimer"></div></div>
+      <div class="q-count" id="tfCount"></div>
+      <div class="question" id="tfQ"></div>
+      <div class="tf-wrap">
+        <button class="tf-btn tf-true" onclick="answerTF(true)">✔️ נכון</button>
+        <button class="tf-btn tf-false" onclick="answerTF(false)">✖️ לא נכון</button>
+      </div>
+      <div class="feedback" id="tfFeedback"></div>
+    </div>
+  </div>
+
+  <!-- ===== MEMORY ===== -->
+  <div id="screen-memory" class="hidden">
+    <div class="card">
+      <div class="q-count" id="memCount">מצאו את כל הזוגות! 🟡 מושג + 🪨 פירוש</div>
+      <div class="memory-grid" id="memGrid"></div>
+    </div>
+  </div>
+
+  <!-- ===== OPEN ===== -->
+  <div id="screen-open" class="hidden">
+    <div class="card">
+      <div class="q-count" id="opCount"></div>
+      <div class="question" id="opQ"></div>
+      <div class="q-count" id="opHint" style="font-weight:400">חשבו על התשובה ואמרו אותה בקול (או כתבו במחברת), ואז בדקו</div>
+      <button class="big-btn" id="opReveal" onclick="revealOpen()">👀 הצג תשובה</button>
+      <div class="open-answer hidden" id="opA"></div>
+      <div class="tf-wrap hidden" id="opRate">
+        <button class="tf-btn tf-true" onclick="rateOpen(true)">✅ ידעתי</button>
+        <button class="tf-btn tf-false" onclick="rateOpen(false)">🔁 לחזור</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== REVIEW ===== -->
+  <div id="screen-review" class="hidden">
+    <div class="card">
+      <div class="cov-title">📖 מה כבר למדתי?</div>
+      <div id="reviewBody"></div>
+    </div>
+  </div>
+
+  <!-- ===== EXAM ===== -->
+  <div id="screen-exam" class="hidden">
+    <div class="card">
+      <div class="cov-bar" style="margin-bottom:14px"><div id="exBar"></div></div>
+      <div class="q-count" id="exCount"></div>
+      <div class="question" id="exQ"></div>
+      <div class="answers" id="exAnswers"></div>
+      <div class="q-count" style="margin:14px 0 0; font-weight:400; font-size:14px">🎓 במבחן אין רמזים — התשובות מתגלות בסוף</div>
+    </div>
+  </div>
+  <div id="screen-examres" class="hidden">
+    <div class="card result-card">
+      <span class="big-emoji" id="exEmoji"></span>
+      <div class="grade" id="exGrade"></div>
+      <h2 id="exTitle"></h2>
+      <p id="exText"></p>
+      <div id="exMistakes" style="text-align:right"></div>
+      <button class="big-btn" onclick="startExam()">🎓 מבחן נוסף</button>
+      <button class="big-btn secondary" onclick="goHome()">חזרה לתפריט</button>
+    </div>
+  </div>
+
+  <!-- ===== RESULT ===== -->
+  <div id="screen-result" class="hidden">
+    <div class="card result-card">
+      <span class="big-emoji" id="resEmoji">🏆</span>
+      <div class="stars" id="resStars"></div>
+      <h2 id="resTitle"></h2>
+      <p id="resText"></p>
+      <button class="big-btn" id="resAgain"></button>
+      <button class="big-btn secondary" onclick="goHome()">🏕️ חזרה לתפריט</button>
+    </div>
+  </div>
+</div>
+
+<div class="party-backdrop hidden" id="partyBackdrop"></div>
+<div class="party-overlay hidden" id="partyOverlay">
+  <div class="party-card">
+    <span class="big-emoji" id="partyEmoji"></span>
+    <h2 id="partyTitle"></h2>
+    <p id="partyText"></p>
+    <button class="big-btn" onclick="closeParty(); startExam();">🎓 למבחן המסכם!</button>
+    <button class="big-btn secondary" onclick="closeParty()">אחר כך</button>
+  </div>
+</div>
+
+<script>
+/* ================= DATA ================= */
+const QUIZ = [
+  { q: "מהו משאב טבע?", a: ["חומר שמקורו בטבע והאדם משתמש בו לצרכיו", "מוצר שמייצרים במפעל", "מכונה שמייצרת חשמל", "כל דבר שקונים בחנות"],
+    fact: "מים, אוויר, סלעים, נפט ויערות — כולם משאבי טבע." },
+  { q: "מהו משאב טבע מתחדש?", a: ["משאב שמתחדש בטבע ואינו נגמר", "משאב שכמותו מוגבלת והוא ייגמר", "משאב שהאדם ייצר במפעל", "משאב שנמצא רק מתחת לאדמה"],
+    fact: "למשל: רוח, מים, יערות ואוויר." },
+  { q: "מהו משאב טבע מתכלה?", a: ["משאב שכמותו מוגבלת והוא עלול להיגמר", "משאב שמתחדש כל הזמן", "משאב שאי אפשר להשתמש בו", "משאב שנמצא רק באוויר"],
+    fact: "הוא נוצר במשך מיליוני שנים — הרבה יותר לאט מהקצב שבו משתמשים בו." },
+  { q: "איזו קבוצה כוללת רק משאבי טבע מתחדשים?", a: ["רוח, מים, יערות ואוויר", "נפט, פחם וגז טבעי", "נפט, מים ורוח", "פחם, יערות וגז טבעי"],
+    fact: "המתחדשים מהרשימה בדף החזרה: רוח, מים, יערות, אוויר." },
+  { q: "איזו קבוצה כוללת רק משאבי טבע מתכלים?", a: ["נפט, פחם וגז טבעי", "רוח, מים ואוויר", "יערות, רוח ונפט", "מים, פחם ואוויר"],
+    fact: "שלושתם נמצאים באדמה בכמות מוגבלת." },
+  { q: "הרוח היא משאב טבע...", a: ["מתחדש", "מתכלה", "מעובד", "מלאכותי"],
+    fact: "הרוח לא נגמרת, לא משנה כמה משתמשים בה." },
+  { q: "הנפט הוא משאב טבע...", a: ["מתכלה", "מתחדש", "שלא משתמשים בו", "שנמצא באוויר"],
+    fact: "כמות הנפט באדמה מוגבלת, ויום אחד הוא עלול להיגמר." },
+  { q: "מדוע חשוב לשמור על משאבי הטבע?", a: ["כי חלקם עלולים להיגמר, וגם הדורות הבאים יצטרכו אותם", "כי הם יקרים בחנות", "כי הם מסוכנים למגע", "כי אסור להשתמש בהם בכלל"],
+    fact: "אנחנו תלויים במשאבי הטבע — בלי מים, אוויר וחומרי גלם אי אפשר לחיות." },
+  { q: "מה עלול לקרות כשמשתמשים בכמות גדולה של משאבים מתכלים?", a: ["הם עלולים להיגמר ולא יישאר מהם לעתיד", "הם יתחדשו מהר יותר", "הם יהפכו למתחדשים", "לא יקרה שום דבר"],
+    fact: "לכן צריך להשתמש בהם בחיסכון ובתבונה." },
+  { q: "מה עוזר לשמור על משאבי הטבע?", a: ["מיחזור, חיסכון במים ובחשמל ושימוש חוזר", "להשאיר את האור דולק כל היום", "לקנות כמה שיותר מוצרים חדשים", "לזרוק הכול לפח אחד"],
+    fact: "כל חיסכון קטן מצטבר לשמירה גדולה על הטבע." },
+  { q: "איזה סלע קשה מאוד, בעל גבישים צבעוניים, ואינו מגיב עם חומצה?", a: ["גרניט", "גיר", "חרסית", "בזלת"],
+    fact: "בגרניט רואים גבישים בצבעים שונים." },
+  { q: "איזה סלע הופך לעיסתי כשמרטיבים אותו במים?", a: ["חרסית", "גרניט", "בזלת", "גיר"],
+    fact: "חרסית רטובה אפשר ללוש כמו בצק — ממנה יוצרים כלי חרס." },
+  { q: "איזה סלע שחור וקשה, שמקורו בפעילות געשית?", a: ["בזלת", "גיר", "חרסית", "גרניט"],
+    fact: "הבזלת נוצרת מלבה שהתקררה והתקשתה." },
+  { q: "איזה סלע מגיב עם חומצה מלחית ונוצרות בועות?", a: ["גיר", "גרניט", "בזלת", "חרסית"],
+    fact: "הבועות הן הסימן שמזהה את הגיר." },
+  { q: "מהי קשיות של סלע?", a: ["היכולת לחרוץ את החומר", "מידת חדירת המים", "הצבע של הסלע", "המשקל של הסלע"],
+    fact: "סלע רך נחרץ בקלות במסמר. סלע קשה — לא." },
+  { q: "מהי עיסתיות?", a: ["היכולת ללוש חומר רטוב כמו בצק", "היכולת לחרוץ את החומר", "מידת חדירת המים", "גודל הגבישים"],
+    fact: "חרסית היא סלע עיסתי." },
+  { q: "מה בודקים כשבוחנים את \"מבנה הסלע\"?", a: ["האם הסלע גרגירי או גבישי", "כמה הסלע שוקל", "כמה הסלע ארוך", "האם הסלע רטוב"],
+    fact: "מסתכלים על הסלע מקרוב, בזכוכית מגדלת." },
+  { q: "באיזה כלי בודקים קשיות של סלע?", a: ["מסמר", "מאזניים", "סרט מדידה", "זכוכית מגדלת"],
+    fact: "מנסים לחרוץ את הסלע במסמר." },
+  { q: "במה בודקים אם סלע מגיב לחומצה?", a: ["בחומצה מלחית", "במים", "במסמר", "במאזניים"],
+    fact: "מטפטפים חומצה מלחית — אם נוצרות בועות, זה גיר." },
+  { q: "באיזה כלי בודקים את משקל הסלע?", a: ["מאזניים", "סרט מדידה", "מסמר", "זכוכית מגדלת"],
+    fact: "מאזניים מודדים משקל." },
+  { q: "באיזה כלי בוחנים את מבנה הסלע?", a: ["זכוכית מגדלת", "מאזניים", "חומצה מלחית", "סרט מדידה"],
+    fact: "כך רואים אם הוא גרגירי או גבישי." },
+  { q: "במה בודקים עיסתיות של סלע?", a: ["במים — מרטיבים ומנסים ללוש", "בחומצה מלחית", "במסמר", "במאזניים"],
+    fact: "אם הסלע הרטוב נהיה כמו בצק — הוא עיסתי." },
+  { q: "באיזה כלי מודדים את אורך הסלע?", a: ["סרט מדידה", "מאזניים", "זכוכית מגדלת", "מסמר"],
+    fact: "סרט מדידה מודד אורך." },
+  { q: "מה משותף למדרכות, לגדרות, לקירות ולמרצפות?", a: ["כולם עשויים מסלעים או מחומרים שמקורם בסלעים", "כולם עשויים מפלסטיק", "כולם עשויים מעץ", "כולם משאבים מתחדשים"],
+    fact: "סלעים הם חומר בנייה חשוב בסביבה שבנה האדם." },
+  { q: "היכן אפשר למצוא סלעים בסביבה הטבעית?", a: ["בהרים, במצוקים ובנחלים", "רק בחנויות", "רק בתוך בניינים", "רק במוזיאונים"],
+    fact: "וגם בחוף הים, במערות ובמדבר." },
+  { q: "היכן אפשר למצוא סלעים בסביבה שבנה האדם?", a: ["בקירות בניינים, במדרכות ובמרצפות", "רק בהרים", "רק במדבר", "רק על חוף הים"],
+    fact: "וגם בגדרות אבן, במדרגות ובפסלים." },
+  { q: "ממה מורכבת הקרקע?", a: ["מינרלים, מים, אוויר ושרידים של יצורים חיים", "רק חול", "רק מים", "רק אבנים גדולות"],
+    fact: "ארבעה מרכיבים: מינרלים, מים, אוויר ושרידי יצורים חיים." },
+  { q: "מה מקור הקרקע?", a: ["בין היתר בליה של סלעים — התפוררות לאורך זמן", "היא נופלת מהשמיים", "מייצרים אותה במפעלים", "היא מגיעה רק מהים"],
+    fact: "הסלעים מתפוררים לאט-לאט לגרגרים קטנים." },
+  { q: "מהו חלחול?", a: ["מידת חדירת המים לקרקע", "היכולת לחרוץ סלע", "היכולת ללוש חומר רטוב", "הצבע של הקרקע"],
+    fact: "בקרקעות שונות המים מחלחלים במהירות שונה." },
+  { q: "באיזו קרקע המים מחלחלים מהר?", a: ["בקרקע חולית", "בקרקע חרסיתית", "בשתיהן באותה מהירות", "באף אחת מהן"],
+    fact: "בחול הגרגרים גדולים ויש ביניהם רווחים גדולים." },
+  { q: "למה בקרקע חרסיתית המים מחלחלים לאט?", a: ["כי הגרגרים שלה זעירים וצפופים", "כי היא חמה מאוד", "כי אין בה מינרלים", "כי הגרגרים שלה ענקיים"],
+    fact: "אין כמעט רווחים שהמים יכולים לעבור דרכם." },
+  { q: "במה שונות קרקע חולית וקרקע חרסיתית?", a: ["בגודל הגרגרים ובמידת החלחול", "רק בצבע", "רק במשקל", "הן זהות לגמרי"],
+    fact: "חולית: גרגרים גדולים וחלחול מהיר. חרסיתית: גרגרים זעירים וחלחול איטי." },
+  { q: "האם בקרקע חיים יצורים חיים?", a: ["כן — למשל תולעים, חרקים ושורשי צמחים", "לא, שום דבר לא חי בקרקע", "רק דגים", "רק ציפורים"],
+    fact: "הקרקע מלאה חיים!" },
+  { q: "מאיזה חומר טבעי מייצרים זכוכית?", a: ["חול קוורץ", "נפט", "עץ", "פחם"],
+    fact: "חול קוורץ ← זכוכית ← כוס זכוכית." },
+  { q: "מאיזה חומר טבעי מייצרים פלסטיק?", a: ["נפט", "חול קוורץ", "חרסית", "מים"],
+    fact: "נפט ← פלסטיק ← כוס פלסטיק." },
+  { q: "השלימו: חול קוורץ ← ___ ← כוס זכוכית", a: ["זכוכית", "פלסטיק", "נייר", "ברזל"],
+    fact: "חומר טבעי ← חומר מעובד ← מוצר." },
+  { q: "השלימו: נפט ← ___ ← כוס פלסטיק", a: ["פלסטיק", "זכוכית", "בד", "נייר"],
+    fact: "הפלסטיק הוא החומר המעובד שמייצרים מנפט." },
+  { q: "מה הסדר הנכון בדרך למוצר?", a: ["חומר טבעי ← חומר מעובד ← מוצר", "מוצר ← חומר טבעי ← חומר מעובד", "חומר מעובד ← מוצר ← חומר טבעי", "מוצר ← חומר מעובד ← חומר טבעי"],
+    fact: "לכל מוצר יש חומר טבעי שממנו הוא נוצר." },
+  { q: "איזו שרשרת נכונה?", a: ["עץ ← נייר ← מחברת", "נפט ← זכוכית ← חלון", "חול ← פלסטיק ← בקבוק", "מים ← נייר ← ספר"],
+    fact: "עוד דוגמה: כותנה ← בד ← חולצה." },
+];
+
+const TF = [
+  { q: "קרקע מכילה מינרלים, מים, אוויר ושרידים של יצורים חיים.", t: true, fact: "אלה ארבעת המרכיבים של הקרקע." },
+  { q: "מקור הקרקע הוא בין היתר בבליה של סלעים.", t: true, fact: "סלעים מתפוררים לאורך זמן והופכים לקרקע." },
+  { q: "בקרקע לא יכולים לחיות יצורים חיים.", t: false, fact: "בקרקע חיים תולעים, חרקים, שורשים ועוד יצורים רבים." },
+  { q: "קרקע חולית וקרקע חרסיתית שונות בגודל הגרגרים ובמידת החלחול.", t: true, fact: "חולית: גרגרים גדולים, חלחול מהיר. חרסיתית: להפך." },
+  { q: "מים, רוח ויערות הם משאבי טבע מתחדשים.", t: true, fact: "הם מתחדשים בטבע." },
+  { q: "נפט, פחם וגז טבעי הם משאבי טבע מתכלים.", t: true, fact: "כמותם מוגבלת והם עלולים להיגמר." },
+  { q: "גז טבעי הוא משאב טבע מתחדש.", t: false, fact: "גז טבעי הוא משאב מתכלה, כמו נפט ופחם." },
+  { q: "משאב מתכלה עלול להיגמר אם משתמשים בו הרבה.", t: true, fact: "לכן חשוב לחסוך בו." },
+  { q: "מיחזור עוזר לשמור על משאבי הטבע.", t: true, fact: "כך משתמשים שוב בחומרים במקום לקחת חדשים מהטבע." },
+  { q: "האוויר הוא משאב טבע מתכלה.", t: false, fact: "האוויר הוא משאב מתחדש." },
+  { q: "גרניט מגיב עם חומצה מלחית ונוצרות בועות.", t: false, fact: "זה הגיר שמגיב. הגרניט אינו מגיב עם חומצה." },
+  { q: "בזלת היא סלע שחור שמקורו בפעילות געשית.", t: true, fact: "היא נוצרת מלבה שהתקשתה." },
+  { q: "חרסית הופכת לעיסתית כשמרטיבים אותה.", t: true, fact: "אפשר ללוש אותה כמו בצק." },
+  { q: "קשיות של סלע בודקים בעזרת מאזניים.", t: false, fact: "קשיות בודקים במסמר. במאזניים בודקים משקל." },
+  { q: "את מבנה הסלע בוחנים בזכוכית מגדלת.", t: true, fact: "כך רואים אם הוא גרגירי או גבישי." },
+  { q: "גיר מגיב עם חומצה מלחית.", t: true, fact: "נוצרות בועות." },
+  { q: "מדרכות ומרצפות עשויות מחומרים שמקורם בסלעים.", t: true, fact: "וגם קירות וגדרות אבן." },
+  { q: "בקרקע חולית המים מחלחלים לאט מאוד.", t: false, fact: "בקרקע חולית המים מחלחלים מהר. לאט — בחרסיתית." },
+  { q: "זכוכית מייצרים מחול קוורץ.", t: true, fact: "חול קוורץ ← זכוכית ← כוס." },
+  { q: "פלסטיק מייצרים מחול.", t: false, fact: "פלסטיק מייצרים מנפט. מחול קוורץ מייצרים זכוכית." },
+];
+
+const PAIRS = [
+  { term: "משאב מתחדש", def: "מתחדש בטבע ואינו נגמר" },
+  { term: "משאב מתכלה", def: "כמותו מוגבלת והוא עלול להיגמר" },
+  { term: "מיחזור", def: "הפיכת פסולת לחומר גלם חדש" },
+  { term: "קשיות", def: "היכולת לחרוץ את החומר" },
+  { term: "עיסתיות", def: "היכולת ללוש חומר רטוב כמו בצק" },
+  { term: "מבנה הסלע", def: "האם הסלע גרגירי או גבישי" },
+  { term: "גיר", def: "מגיב עם חומצה ונוצרות בועות" },
+  { term: "חרסית", def: "הופכת עיסתית כשמרטיבים אותה" },
+  { term: "בזלת", def: "סלע שחור וקשה ממקור געשי" },
+  { term: "גרניט", def: "קשה מאוד, גבישים צבעוניים" },
+  { term: "חלחול", def: "מידת חדירת המים לקרקע" },
+  { term: "בליה", def: "התפוררות של סלעים לאורך זמן" },
+  { term: "קרקע חולית", def: "גרגרים גדולים, המים מחלחלים מהר" },
+  { term: "קרקע חרסיתית", def: "גרגרים זעירים, המים מחלחלים לאט" },
+  { term: "חול קוורץ", def: "החומר הטבעי שממנו עושים זכוכית" },
+  { term: "חומר מעובד", def: "חומר טבעי שהאדם שינה, כמו זכוכית" },
+];
+
+const OPEN = [
+  { q: "מה ההבדל בין משאב טבע מתחדש למשאב טבע מתכלה?",
+    a: "משאב <b>מתחדש</b> מתחדש בטבע ואינו נגמר (רוח, מים, יערות, אוויר).<br>משאב <b>מתכלה</b> קיים בכמות מוגבלת ועלול להיגמר (נפט, פחם, גז טבעי)." },
+  { q: "מיינו: רוח, נפט, מים, פחם, יערות, גז טבעי, אוויר.",
+    a: "<b>מתחדשים:</b> רוח, מים, יערות, אוויר.<br><b>מתכלים:</b> נפט, פחם, גז טבעי." },
+  { q: "מדוע חשוב לשמור על משאבי הטבע?",
+    a: "אנחנו תלויים בהם כדי לחיות ולייצר מוצרים.<br>משאבים מתכלים עלולים להיגמר.<br>כדי שיישארו גם לדורות הבאים." },
+  { q: "מה עלול לקרות כשבני האדם משתמשים בכמות גדולה של משאבי טבע מתכלים?",
+    a: "המשאבים יתמעטו ועלולים להיגמר, ולא יישאר מהם לעתיד." },
+  { q: "הציעו שתי דרכים לשמור על משאבי הטבע.",
+    a: "מיחזור ושימוש חוזר.<br>חיסכון במים ובחשמל.<br>שימוש במשאבים מתחדשים במקום מתכלים.<br>לקנות ולצרוך פחות." },
+  { q: "לפניכם גיר, חרסית, בזלת וגרניט. תארו כל סלע.",
+    a: "<b>גיר:</b> מגיב עם חומצה מלחית ונוצרות בועות.<br><b>חרסית:</b> הופכת עיסתית כשמרטיבים אותה.<br><b>בזלת:</b> שחורה, קשה, ממקור געשי.<br><b>גרניט:</b> קשה מאוד, גבישים צבעוניים, אינו מגיב עם חומצה." },
+  { q: "הסבירו את התכונות: קשיות, עיסתיות, מבנה הסלע, חלחול.",
+    a: "<b>קשיות:</b> היכולת לחרוץ את החומר.<br><b>עיסתיות:</b> היכולת ללוש חומר רטוב כמו בצק.<br><b>מבנה הסלע:</b> האם הסלע גרגירי או גבישי.<br><b>חלחול:</b> מידת חדירת המים לקרקע." },
+  { q: "איזה כלי מתאים לכל בדיקה: קשיות, תגובה לחומצה, משקל, מבנה, עיסתיות, אורך?",
+    a: "<b>קשיות:</b> מסמר.<br><b>תגובה לחומצה:</b> חומצה מלחית.<br><b>משקל:</b> מאזניים.<br><b>מבנה:</b> זכוכית מגדלת.<br><b>עיסתיות:</b> מים.<br><b>אורך:</b> סרט מדידה." },
+  { q: "מה משותף למדרכות, לגדרות, לקירות ולמרצפות?",
+    a: "כולם עשויים מסלעים או מחומרים שמקורם בסלעים." },
+  { q: "היכן אפשר למצוא סלעים בסביבה הטבעית? כתבו שתי דוגמאות.",
+    a: "בהרים ובמצוקים, בנחלים, בחוף הים, במערות, במדבר." },
+  { q: "היכן אפשר למצוא סלעים בסביבה שבנה האדם? כתבו שתי דוגמאות.",
+    a: "בקירות של בניינים, במדרכות, במרצפות, בגדרות אבן, במדרגות ובפסלים." },
+  { q: "מה ההבדל בין קרקע חולית לקרקע חרסיתית מבחינת החלחול?",
+    a: "<b>חולית:</b> גרגרים גדולים ורווחים גדולים ביניהם — המים מחלחלים מהר.<br><b>חרסיתית:</b> גרגרים זעירים וצפופים — המים מחלחלים לאט ונשארים בקרקע." },
+  { q: "השלימו והמציאו: חומר טבעי ← חומר מעובד ← מוצר.",
+    a: "חול קוורץ ← זכוכית ← כוס זכוכית.<br>נפט ← פלסטיק ← כוס פלסטיק.<br>דוגמאות נוספות: עץ ← נייר ← מחברת · כותנה ← בד ← חולצה." },
+];
+
+const TOPICS = ["משאבי טבע", "סלעים ותכונותיהם", "קרקעות", "מחומר טבעי למוצר"];
+const THEME = {"party": ["🪨", "💎", "🌱", "🔬", "⭐", "💧", "🌋", "⛏️", "🧪"], "emoji": "💎", "title": "מצאת את היהלום — סיימת את כל התרגול!", "text": "עברת על כל החומר: משאבי טבע, סלעים וקרקעות. נשאר רק המבחן המסכם!", "fanfare": [[523, 0.15, "triangle"], [659, 0.15, "triangle"], [784, 0.15, "triangle"], [1047, 0.6, "triangle"]]};
+[[QUIZ, [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3]], [TF, [2, 2, 2, 2, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 2, 3, 3]], [PAIRS, [0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3]], [OPEN, [0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 2, 3]]]
+  .forEach(([pool, topics]) => { if (pool.length !== topics.length) throw new Error('topic map length mismatch'); pool.forEach((x, i) => x.topic = topics[i]); });
+
+/* ================= STATE ================= */
+const VERSION = "גרסה 1 · עודכן 3.12.2026";
+const store = (() => { try { return JSON.parse(localStorage.getItem("scienceGameProgress") || "{}"); } catch (e) { return {}; } })();
+store.quiz = store.quiz || {}; store.tf = store.tf || {}; store.pairs = store.pairs || {}; store.open = store.open || {}; store.score = store.score || 0;
+function saveStore() { try { localStorage.setItem("scienceGameProgress", JSON.stringify(store)); } catch (e) {} }
+function markCovered(kind, key) {
+  const was = isAllCovered();
+  store[kind][key] = 1;
+  if (!was && isAllCovered() && !store.celebrated) { store.celebrated = true; store.pendingParty = true; }
+  saveStore(); renderCoverage();
+}
+
+let totalScore = store.score, streak = 0;
+const $ = id => document.getElementById(id);
+
+function covCount(kind, pool, keyFn) { return pool.filter(x => store[kind][keyFn(x)]).length; }
+function renderCoverage() {
+  const sets = [
+    ["quiz", QUIZ, x => x.q, "covQ", "covQt"],
+    ["tf", TF, x => x.q, "covT", "covTt"],
+    ["pairs", PAIRS, x => x.term, "covP", "covPt"],
+    ["open", OPEN, x => x.q, "covO", "covOt"],
+  ];
+  let done = 0, total = 0;
+  sets.forEach(([kind, pool, keyFn, barId, txtId]) => {
+    const c = covCount(kind, pool, keyFn);
+    done += c; total += pool.length;
+    $(barId).style.width = (c / pool.length * 100) + "%";
+    $(txtId).textContent = c + "/" + pool.length;
+  });
+  $("covTotal").textContent = done === total
+    ? "🏆 כיסית את כל החומר! אלוף/ה!"
+    : "סה\"כ: " + Math.round(done / total * 100) + "% מהחומר";
+  store.summary = { done, total };
+  saveStore();
+  const hasExam = store.examBest != null;
+  $("examLine").classList.toggle("hidden", !hasExam);
+  if (hasExam) {
+    const last = store.examLast != null ? store.examLast : store.examBest;
+    $("examLine").textContent = "🎓 ציון במבחן המסכם: " + last +
+      (store.examCount > 1 ? " · שיא: " + store.examBest + " · " + store.examCount + " ניסיונות" : "");
+  }
+  renderMenuState();
+  $("versionTag").textContent = VERSION + " · " + QUIZ.length + " שאלות, " + TF.length + " נכון/לא נכון, " + PAIRS.length + " מושגים, " + OPEN.length + " שאלות פתוחות";
+}
+function resetProgress() {
+  if (!confirm("לאפס את כל ההתקדמות והניקוד?")) return;
+  store.quiz = {}; store.tf = {}; store.pairs = {}; store.open = {}; store.score = 0;
+  delete store.celebrated; delete store.pendingParty; delete store.examBest;
+  delete store.examLast; delete store.examCount; delete store.examDate; delete store.examHistory;
+  totalScore = 0; streak = 0;
+  $("totalScore").textContent = 0; $("streak").textContent = 0;
+  saveStore(); renderCoverage();
+}
+function samplePreferUncovered(pool, keyFn, covered, n) {
+  const fresh = shuffle(pool.filter(x => !covered[keyFn(x)]));
+  const seen = shuffle(pool.filter(x => covered[keyFn(x)]));
+  return fresh.concat(seen).slice(0, n);
+}
+
+const screens = ["menu","quiz","tf","memory","result","review","exam","examres","open"];
+function show(name) {
+  screens.forEach(s => $("screen-"+s).classList.toggle("hidden", s !== name));
+  $("homeBtn").classList.toggle("hidden", name === "menu");
+  document.body.classList.toggle("playing", name !== "menu");
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+function setTrail(pct) {
+  $("trailFill").style.width = (pct * 100) + "%";
+  $("climber").style.right = (pct * 100) + "%";
+}
+function goHome() { stopTFTimer(); show("menu"); maybeCelebrate(); }
+function addScore(n) {
+  totalScore += n;
+  $("totalScore").textContent = totalScore;
+  store.score = totalScore;
+  saveStore();
+}
+function setStreak(ok) {
+  streak = ok ? streak + 1 : 0;
+  $("streak").textContent = streak;
+}
+function shuffle(arr) { return [...arr].sort(() => Math.random() - .5); }
+function confetti(n = 30) {
+  const emojis = ["🎉","⭐","🪨","💎","🌱","✨","🔬"];
+  for (let i = 0; i < n; i++) {
+    const el = document.createElement("div");
+    el.className = "confetti";
+    el.textContent = emojis[Math.floor(Math.random()*emojis.length)];
+    el.style.left = Math.random()*100 + "vw";
+    el.style.animationDuration = (2 + Math.random()*2) + "s";
+    el.style.animationDelay = Math.random()*0.5 + "s";
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 5000);
+  }
+}
+
+let audioCtx;
+function beep(freq, dur = .15, type = "sine", gain = .15) {
+  try {
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = type; o.frequency.value = freq;
+    g.gain.value = gain; g.gain.exponentialRampToValueAtTime(.001, audioCtx.currentTime + dur);
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(); o.stop(audioCtx.currentTime + dur);
+  } catch (e) {}
+}
+const sndGood = () => { beep(660, .12); setTimeout(() => beep(880, .18), 110); };
+const sndBad = () => beep(180, .3, "sawtooth", .08);
+const sndWin = () => [523,659,784,1047].forEach((f,i) => setTimeout(() => beep(f,.2), i*160));
+
+/* ================= RESULT ================= */
+function showResult({ correct, total, title, againFn, againLabel }) {
+  const ratio = correct / total;
+  $("resStars").textContent = ratio >= .9 ? "⭐⭐⭐" : ratio >= .6 ? "⭐⭐" : "⭐";
+  $("resEmoji").textContent = ratio >= .9 ? "🏆" : ratio >= .6 ? "🎉" : "💪";
+  $("resTitle").textContent = title;
+  $("resText").textContent = ratio >= .9 ? `וואו! ${correct} מתוך ${total} — אתם מוכנים למבחן!`
+    : ratio >= .6 ? `יפה מאוד! ${correct} מתוך ${total}. עוד סיבוב ותהיו אלופים!`
+    : `${correct} מתוך ${total} — התחלה טובה! שחקו שוב וזה ייכנס לראש.`;
+  const btn = $("resAgain");
+  btn.textContent = againLabel;
+  btn.onclick = againFn;
+  show("result");
+  if (ratio >= .6) { confetti(ratio >= .9 ? 50 : 25); sndWin(); }
+  maybeCelebrate();
+}
+
+/* ================= QUIZ ================= */
+let quizQs = [], quizIdx = 0, quizCorrect = 0;
+const QUIZ_LEN = 10;
+function startQuiz() {
+  quizQs = samplePreferUncovered(QUIZ, x => x.q, store.quiz, QUIZ_LEN);
+  quizIdx = 0; quizCorrect = 0;
+  show("quiz");
+  renderQuizQ();
+}
+function renderQuizQ() {
+  const item = quizQs[quizIdx];
+  $("quizCount").textContent = `שאלה ${quizIdx+1} מתוך ${quizQs.length}`;
+  $("quizQ").textContent = item.q;
+  $("quizFeedback").textContent = "";
+  $("quizNext").classList.add("hidden");
+  const correct = item.a[0];
+  const opts = shuffle(item.a);
+  $("quizAnswers").innerHTML = "";
+  opts.forEach(opt => {
+    const b = document.createElement("button");
+    b.className = "ans";
+    b.textContent = opt;
+    b.onclick = () => answerQuiz(b, opt === correct, correct, item.fact);
+    $("quizAnswers").appendChild(b);
+  });
+  setTrail(quizIdx / quizQs.length);
+}
+function answerQuiz(btn, ok, correct, fact) {
+  [...$("quizAnswers").children].forEach(b => {
+    b.disabled = true;
+    if (b.textContent === correct) b.classList.add("correct");
+  });
+  if (ok) {
+    quizCorrect++; addScore(10 + Math.min(streak, 5) * 2); setStreak(true); sndGood();
+    markCovered("quiz", quizQs[quizIdx].q);
+    $("quizFeedback").innerHTML = `✅ מעולה!<span class="fact">${fact}</span>`;
+  } else {
+    btn.classList.add("wrong"); setStreak(false); sndBad();
+    $("quizFeedback").innerHTML = `❌ לא נורא! התשובה: <b>${correct}</b><span class="fact">${fact}</span>`;
+  }
+  $("quizNext").classList.remove("hidden");
+}
+function nextQuizQ() {
+  quizIdx++;
+  if (quizIdx < quizQs.length) { renderQuizQ(); return; }
+  setTrail(1);
+  showResult({ correct: quizCorrect, total: quizQs.length,
+    title: quizCorrect === quizQs.length ? "מצאתם את היהלום!" : "סיימתם את החפירה!",
+    againFn: startQuiz, againLabel: "⛏️ לחפור שוב" });
+}
+
+/* ================= TRUE / FALSE ================= */
+let tfQs = [], tfIdx = 0, tfCorrect = 0, tfTimerId = null, tfTimeLeft = 0, tfLocked = false;
+const TF_LEN = 10, TF_SECONDS = 10;
+function startTF() {
+  tfQs = samplePreferUncovered(TF, x => x.q, store.tf, TF_LEN);
+  tfIdx = 0; tfCorrect = 0;
+  show("tf");
+  renderTFQ();
+}
+function renderTFQ() {
+  tfLocked = false;
+  const item = tfQs[tfIdx];
+  $("tfCount").textContent = `שאלה ${tfIdx+1} מתוך ${tfQs.length}`;
+  $("tfQ").textContent = item.q;
+  $("tfFeedback").textContent = "";
+  tfTimeLeft = TF_SECONDS * 10;
+  stopTFTimer();
+  tfTimerId = setInterval(() => {
+    tfTimeLeft--;
+    $("tfTimer").style.width = (tfTimeLeft / (TF_SECONDS*10) * 100) + "%";
+    if (tfTimeLeft <= 0) { answerTF(null); }
+  }, 100);
+}
+function stopTFTimer() { if (tfTimerId) { clearInterval(tfTimerId); tfTimerId = null; } }
+function answerTF(val) {
+  if (tfLocked) return;
+  tfLocked = true;
+  stopTFTimer();
+  const item = tfQs[tfIdx];
+  const ok = val === item.t;
+  if (ok) {
+    tfCorrect++; addScore(10 + Math.ceil(tfTimeLeft/10)); setStreak(true); sndGood();
+    markCovered("tf", item.q);
+    $("tfFeedback").innerHTML = `✅ בול!<span class="fact">${item.fact}</span>`;
+  } else {
+    setStreak(false); sndBad();
+    const headline = val === null ? "⏰ נגמר הזמן!" : "❌ אופס!";
+    $("tfFeedback").innerHTML = `${headline} התשובה: <b>${item.t ? "נכון" : "לא נכון"}</b><span class="fact">${item.fact}</span>`;
+  }
+  setTimeout(() => {
+    tfIdx++;
+    if (tfIdx < tfQs.length) renderTFQ();
+    else showResult({ correct: tfCorrect, total: tfQs.length, title: "סיבוב הברקים הסתיים!",
+      againFn: startTF, againLabel: "⚡ עוד סיבוב מהיר" });
+  }, 2200);
+}
+
+/* ================= MEMORY ================= */
+let memFirst = null, memLock = false, memMatched = 0, memPairs = [];
+const MEM_PAIRS = 8;
+function startMemory() {
+  memPairs = samplePreferUncovered(PAIRS, p => p.term, store.pairs, MEM_PAIRS);
+  memFirst = null; memLock = false; memMatched = 0;
+  const cards = shuffle(memPairs.flatMap((p, i) => [
+    { id: i, text: p.term, kind: "term" },
+    { id: i, text: p.def, kind: "def" },
+  ]));
+  const grid = $("memGrid");
+  grid.innerHTML = "";
+  cards.forEach(c => {
+    const b = document.createElement("button");
+    b.className = "mem-card" + (c.kind === "term" ? " term" : "");
+    b.dataset.id = c.id;
+    b.innerHTML = `<div class="mem-inner">
+      <div class="mem-face mem-back">${c.kind === "term" ? "🟡" : "🪨"}</div>
+      <div class="mem-face mem-front">${c.text}</div>
+    </div>`;
+    b.onclick = () => flipMem(b);
+    grid.appendChild(b);
+  });
+  show("memory");
+}
+function flipMem(card) {
+  if (memLock || card.classList.contains("flipped")) return;
+  card.classList.add("flipped");
+  beep(500, .08, "sine", .08);
+  if (!memFirst) { memFirst = card; return; }
+  const a = memFirst, b = card;
+  memFirst = null;
+  if (a.dataset.id === b.dataset.id) {
+    a.classList.add("matched"); b.classList.add("matched");
+    memMatched++; addScore(15); setStreak(true); sndGood();
+    markCovered("pairs", memPairs[a.dataset.id].term);
+    if (memMatched === memPairs.length) {
+      setTimeout(() => showResult({ correct: memPairs.length, total: memPairs.length,
+        title: "זיכרון של אלופים!", againFn: startMemory, againLabel: "🪨 לשחק שוב" }), 600);
+    }
+  } else {
+    memLock = true; setStreak(false);
+    setTimeout(() => {
+      a.classList.remove("flipped"); b.classList.remove("flipped");
+      memLock = false;
+    }, 900);
+  }
+}
+
+/* ================= OPEN QUESTIONS ================= */
+let opQs = [], opIdx = 0, opKnown = 0;
+const OPEN_LEN = 6;
+function startOpen() {
+  opQs = samplePreferUncovered(OPEN, x => x.q, store.open, OPEN_LEN);
+  opIdx = 0; opKnown = 0;
+  show("open");
+  renderOpenQ();
+}
+function renderOpenQ() {
+  const item = opQs[opIdx];
+  $("opCount").textContent = `שאלה ${opIdx + 1} מתוך ${opQs.length}`;
+  $("opQ").textContent = item.q;
+  $("opA").innerHTML = item.a;
+  $("opA").classList.add("hidden"); $("opRate").classList.add("hidden");
+  $("opReveal").classList.remove("hidden"); $("opHint").classList.remove("hidden");
+}
+function revealOpen() {
+  $("opA").classList.remove("hidden"); $("opRate").classList.remove("hidden");
+  $("opReveal").classList.add("hidden"); $("opHint").classList.add("hidden");
+  beep(500, .08, "sine", .08);
+}
+function rateOpen(known) {
+  if (known) { opKnown++; addScore(10); setStreak(true); sndGood(); markCovered("open", opQs[opIdx].q); }
+  else { setStreak(false); }
+  opIdx++;
+  if (opIdx < opQs.length) { renderOpenQ(); window.scrollTo({ top: 0 }); }
+  else showResult({ correct: opKnown, total: opQs.length, title: "סיימתם את השאלות הפתוחות!",
+    againFn: startOpen, againLabel: "✍️ עוד סיבוב" });
+}
+
+/* ================= REVIEW ================= */
+function showReview() {
+  let html = "";
+  TOPICS.forEach((name, ti) => {
+    const items = [];
+    QUIZ.filter(x => x.topic === ti).forEach(x => items.push({ done: !!store.quiz[x.q], q: x.q, a: x.a[0] }));
+    TF.filter(x => x.topic === ti).forEach(x => items.push({ done: !!store.tf[x.q], q: x.q, a: (x.t ? "נכון" : "לא נכון") + " — " + x.fact }));
+    PAIRS.filter(x => x.topic === ti).forEach(x => items.push({ done: !!store.pairs[x.term], q: x.term, a: x.def }));
+    OPEN.filter(x => x.topic === ti).forEach(x => items.push({ done: !!store.open[x.q], q: x.q, a: x.a }));
+    const done = items.filter(i => i.done).length;
+    const mark = done === items.length ? "🏆" : done > 0 ? "🟡" : "⚪";
+    html += `<details class="rv-topic"${done > 0 && done < items.length ? " open" : ""}>
+      <summary>${mark} ${name}<span class="rv-count">${done}/${items.length}</span></summary>` +
+      items.sort((a, b) => b.done - a.done).map(i => i.done
+        ? `<div class="rv-item">✅ ${i.q}<span class="rv-a">${i.a}</span></div>`
+        : `<div class="rv-item todo">⬜ ${i.q}</div>`).join("") + "</details>";
+  });
+  $("reviewBody").innerHTML = html;
+  show("review");
+}
+
+/* ================= COMPLETION PARTY ================= */
+function isAllCovered() {
+  return covCount("quiz", QUIZ, x => x.q) === QUIZ.length
+    && covCount("tf", TF, x => x.q) === TF.length
+    && covCount("pairs", PAIRS, x => x.term) === PAIRS.length
+    && covCount("open", OPEN, x => x.q) === OPEN.length;
+}
+function renderMenuState() {
+  const total = QUIZ.length + TF.length + PAIRS.length + OPEN.length;
+  const done = covCount("quiz", QUIZ, x => x.q) + covCount("tf", TF, x => x.q) + covCount("pairs", PAIRS, x => x.term) + covCount("open", OPEN, x => x.q);
+  const open = done === total;
+  $("examBtn").classList.toggle("locked", !open);
+  $("examEmoji").textContent = open ? "🎓" : "🔒";
+  $("examSub").textContent = open
+    ? EXAM_LEN + " שאלות וציון בסוף" + (store.examBest != null ? " · השיא שלך: " + store.examBest : "")
+    : "נפתח כשמסיימים את כל התרגול — נשארו עוד " + (total - done);
+}
+function partyConfetti(waves = 5) {
+  for (let wave = 0; wave < waves; wave++) setTimeout(() => {
+    for (let i = 0; i < 36; i++) {
+      const el = document.createElement("div");
+      el.className = "confetti";
+      el.textContent = THEME.party[Math.floor(Math.random() * THEME.party.length)];
+      el.style.left = Math.random() * 100 + "vw";
+      el.style.fontSize = (22 + Math.random() * 22) + "px";
+      el.style.animationDuration = (3 + Math.random() * 3) + "s";
+      el.style.animationDelay = Math.random() * 0.8 + "s";
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 8000);
+    }
+  }, wave * 900);
+}
+function fanfare() {
+  let at = 0;
+  THEME.fanfare.forEach(([f, d, type]) => { setTimeout(() => beep(f, d, type, .12), at * 1000); at += d * 0.9; });
+}
+function showParty() {
+  $("partyEmoji").textContent = THEME.emoji;
+  $("partyTitle").textContent = THEME.title;
+  $("partyText").textContent = THEME.text;
+  $("partyBackdrop").classList.remove("hidden");
+  $("partyOverlay").classList.remove("hidden");
+  partyConfetti(); fanfare();
+}
+function closeParty() {
+  $("partyOverlay").classList.add("hidden");
+  $("partyBackdrop").classList.add("hidden");
+  document.querySelectorAll(".confetti").forEach(el => el.remove());
+}
+function maybeCelebrate() {
+  if (!store.pendingParty) return;
+  store.pendingParty = false; saveStore();
+  setTimeout(showParty, 900);
+}
+
+/* ================= FINAL EXAM ================= */
+const EXAM_LEN = Math.min(14, QUIZ.length) + Math.min(6, TF.length);
+let exQs = [], exIdx = 0, exAnswers = [], exLock = false;
+function startExam() {
+  if (!isAllCovered()) return;
+  exQs = shuffle([
+    ...shuffle(QUIZ).slice(0, 14).map(x => ({ q: x.q, opts: shuffle(x.a), correct: x.a[0] })),
+    ...shuffle(TF).slice(0, 6).map(x => ({ q: "נכון או לא נכון? " + x.q, opts: ["נכון", "לא נכון"], correct: x.t ? "נכון" : "לא נכון" })),
+  ]);
+  exIdx = 0; exAnswers = [];
+  show("exam");
+  renderExamQ();
+}
+function renderExamQ() {
+  exLock = false;
+  const item = exQs[exIdx];
+  $("exCount").textContent = `שאלה ${exIdx + 1} מתוך ${exQs.length}`;
+  $("exBar").style.width = (exIdx / exQs.length * 100) + "%";
+  $("exQ").textContent = item.q;
+  $("exAnswers").innerHTML = "";
+  item.opts.forEach(opt => {
+    const b = document.createElement("button");
+    b.className = "ans";
+    b.textContent = opt;
+    b.onclick = () => {
+      if (exLock) return;
+      exLock = true;
+      b.style.borderColor = "#2e9c77";
+      beep(520, .07, "sine", .07);
+      exAnswers.push(opt);
+      setTimeout(() => { exIdx++; exIdx < exQs.length ? renderExamQ() : finishExam(); }, 220);
+    };
+    $("exAnswers").appendChild(b);
+  });
+}
+function finishExam() {
+  const wrong = exQs.map((x, i) => ({ ...x, mine: exAnswers[i] })).filter(x => x.mine !== x.correct);
+  const grade = Math.round((exQs.length - wrong.length) / exQs.length * 100);
+  store.examBest = Math.max(store.examBest || 0, grade);
+  store.examLast = grade;
+  store.examCount = (store.examCount || 0) + 1;
+  store.examDate = new Date().toISOString();
+  store.examHistory = (store.examHistory || []).concat([{ grade, date: store.examDate }]).slice(-20);
+  saveStore(); renderCoverage();
+  $("exEmoji").textContent = grade >= 90 ? "🏆" : grade >= 75 ? "🎉" : grade >= 55 ? "💪" : "📚";
+  $("exGrade").textContent = grade;
+  $("exTitle").textContent = grade >= 90 ? "מצוין! מוכנים למבחן!" : grade >= 75 ? "יפה מאוד!" : grade >= 55 ? "בדרך הנכונה!" : "עוד קצת תרגול וזה שם!";
+  $("exText").textContent = `ענית נכון על ${exQs.length - wrong.length} מתוך ${exQs.length} שאלות.` +
+    (wrong.length ? " הנה מה שכדאי לחזור עליו:" : " בלי אף טעות!");
+  $("exMistakes").innerHTML = wrong.map(x =>
+    `<div class="ex-miss">${x.q}<br>ענית: <s>${x.mine}</s><br>התשובה: <b>${x.correct}</b></div>`).join("");
+  show("examres");
+  if (grade >= 85) { partyConfetti(2); fanfare(); } else if (grade >= 55) { confetti(20); }
+}
+
+$("totalScore").textContent = totalScore;
+renderCoverage();
+</script>
+</body>
+</html>
