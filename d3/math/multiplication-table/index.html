@@ -415,7 +415,7 @@
 
 <script>
 /* ================= BASICS ================= */
-const VERSION = "גרסה 2 · עודכן 16.12.2026";
+const VERSION = "גרסה 3 · עודכן 16.12.2026";
 const STORE_KEY = "multGameProgress";
 const ALL = [1,2,3,4,5,6,7,8,9,10];
 const NOTES = [262, 294, 330, 392, 440, 523, 587, 659, 784, 880];
@@ -669,7 +669,7 @@ function renderTable() {
       const l = Math.min(2, store.facts[fkey(a, b)] || 0);
       const sel = tblSel && tblSel[0] === a && tblSel[1] === b;
       const inRow = tblSel && tblSel[0] === a && b <= tblSel[1], inCol = tblSel && tblSel[1] === b && a <= tblSel[0];
-      const rc = inRow || inCol, main = tblFlip ? inCol : inRow;
+      const rc = inRow || inCol, main = tblFlip ? inRow : inCol;
       const hidden = tblHide && !tblRevealed[fkey(a, b)];
       h += `<button class="mt-c l${l}${sel ? " sel" : rc ? (main ? " rc main" : " rc") : ""}" onclick="tapCell(${a},${b})">${hidden ? "?" : a * b}</button>`;
     });
@@ -687,17 +687,18 @@ function rowsHtml(rows, per) {
 function renderTblPanel() {
   if (!tblSel) { $("tblPanel").innerHTML = `<div class="tp-txt">👆 לחצו על משבצת בלוח</div>`; return; }
   const [a, b] = tblSel, c = a * b;
-  const per = tblFlip ? b : a, rows = tblFlip ? a : b;
+  const rows = tblFlip ? b : a, per = tblFlip ? a : b;
   const jumps = Array.from({ length: rows }, (_, i) => (i + 1) * per);
   const jumpsTxt = jumps.length > 5 ? `${jumps[0]}, ${jumps[1]}, ${jumps[2]} … ${c}` : jumps.join(", ");
   const sum = rows === 1 ? `${per} = ${c}` : Array(rows).fill(per).join(" + ") + " = " + c;
-  $("tblPanel").innerHTML = `<span class="tp-eq ltr">${a} × ${b} = ${c}</span>
+  $("tblPanel").innerHTML = `<span class="tp-eq ltr">${rows} × ${per} = ${c}</span>
+    ${tblFlip ? `<div class="tp-why" style="margin-top:0">הפכנו את הסדר, והתוצאה נשארה ${c}!</div>` : ""}
     <div class="tp-head">${rows === 1 ? "שורה אחת" : rows + " שורות"}, ${per} בכל שורה</div>
     ${rowsHtml(rows, per)}
     <span class="tp-sum ltr">${sum}</span>
-    <div class="tp-why">💡 כפל הוא חיבור שחוזר על עצמו. ${rows === 1 ? `${per} פעם אחת זה פשוט ${per}.` : `במקום לחבר ${per} ${timesWord(rows)}, כותבים בקיצור <span class="ltr">${a} × ${b}</span>.`}</div>
-    <div class="tp-why">👀 ${tblFlip ? "בעמודה" : "בשורה"} עם המסגרת הזהובה בלוח רואים את הקפיצות של ${per}: <span class="ltr">${jumpsTxt}</span></div>
-    ${a === b ? "" : `<button class="mini-btn" style="margin-top:10px" onclick="flipTbl()">🔄 אפשר גם הפוך: ${per === 1 ? "שורה אחת" : per + " שורות"} של ${rows}</button>`}`;
+    <div class="tp-why">💡 כפל הוא חיבור שחוזר על עצמו. ${rows === 1 ? `${per} פעם אחת זה פשוט ${per}.` : `במקום לחבר ${per} ${timesWord(rows)}, כותבים בקיצור <span class="ltr">${rows} × ${per}</span>.`}</div>
+    <div class="tp-why">👀 ${tblFlip ? "בשורה" : "בעמודה"} עם המסגרת הזהובה בלוח רואים את הקפיצות של ${per}: <span class="ltr">${jumpsTxt}</span></div>
+    ${a === b ? "" : `<button class="mini-btn" style="margin-top:10px" onclick="flipTbl()">${tblFlip ? `🔄 חזרה ל-<span class="ltr">${a} × ${b}</span>` : `🔄 ומה אם הופכים? <span class="ltr">${b} × ${a}</span>`}</button>`}`;
 }
 function flipTbl() { tblFlip = !tblFlip; renderTable(); renderTblPanel(); }
 function tapCell(a, b) {
