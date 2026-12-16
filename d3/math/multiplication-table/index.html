@@ -112,10 +112,20 @@
   .mt-c.l1 { background: #ffe9a6; }
   .mt-c.l2 { background: #b9efc4; }
   .mt-c.rc { box-shadow: inset 0 0 0 2px #a996ee; }
+  .mt-c.rc.main { box-shadow: inset 0 0 0 3px #f0a800; }
   .mt-c.sel { background: #6c4bd8; color: #fff; transform: scale(1.14); position: relative; z-index: 2; }
   .tbl-panel { text-align: center; margin-top: 14px; min-height: 60px; }
   .tp-eq { font-size: 34px; font-weight: 800; color: #6c4bd8; display: block; }
   .tp-txt { font-size: 15px; color: #6a628f; font-weight: 700; margin-top: 6px; }
+  .tp-head { font-size: 19px; font-weight: 800; margin: 6px 0 8px; }
+  .rowsviz { display: inline-block; direction: ltr; }
+  .rv-row { display: flex; align-items: center; gap: 8px; margin-bottom: 3px; }
+  .rv-dots { display: flex; gap: 3px; }
+  .rv-dots i { display: block; border-radius: 50%; background: #6c4bd8; }
+  .rv-sum { min-width: 26px; text-align: left; font-size: 12.5px; font-weight: 800; color: #b57600; }
+  .rv-sum.last { font-size: 16px; color: #6c4bd8; }
+  .tp-sum { display: block; font-size: 17px; font-weight: 800; color: #231a52; margin: 10px 0 2px; line-height: 1.5; }
+  .tp-why { font-size: 15px; color: #4d4480; font-weight: 600; margin-top: 8px; line-height: 1.5; }
   .legend { display: flex; justify-content: center; gap: 12px; font-size: 13px; color: #6a628f; font-weight: 700; margin-top: 12px; flex-wrap: wrap; }
   .legend b { display: inline-block; width: 14px; height: 14px; border-radius: 4px; vertical-align: -2px; margin-left: 4px; }
   .tools { display: flex; justify-content: center; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
@@ -405,7 +415,7 @@
 
 <script>
 /* ================= BASICS ================= */
-const VERSION = "גרסה 1 · עודכן 16.12.2026";
+const VERSION = "גרסה 2 · עודכן 16.12.2026";
 const STORE_KEY = "multGameProgress";
 const ALL = [1,2,3,4,5,6,7,8,9,10];
 const NOTES = [262, 294, 330, 392, 440, 523, 587, 659, 784, 880];
@@ -648,7 +658,7 @@ async function exCount() {
 }
 
 /* ================= FULL TABLE ================= */
-let tblSel = null, tblHide = false, tblRevealed = {};
+let tblSel = null, tblHide = false, tblRevealed = {}, tblFlip = false;
 function openTable() { tblSel = null; tblRevealed = {}; renderTable(); renderTblPanel(); updateVoiceUi(); show("table"); }
 function renderTable() {
   $("hideBtn").textContent = tblHide ? "👀 להציג תשובות" : "🙈 להסתיר תשובות";
@@ -658,21 +668,40 @@ function renderTable() {
     ALL.forEach(b => {
       const l = Math.min(2, store.facts[fkey(a, b)] || 0);
       const sel = tblSel && tblSel[0] === a && tblSel[1] === b;
-      const rc = tblSel && (tblSel[0] === a || tblSel[1] === b);
+      const inRow = tblSel && tblSel[0] === a && b <= tblSel[1], inCol = tblSel && tblSel[1] === b && a <= tblSel[0];
+      const rc = inRow || inCol, main = tblFlip ? inCol : inRow;
       const hidden = tblHide && !tblRevealed[fkey(a, b)];
-      h += `<button class="mt-c l${l}${sel ? " sel" : rc ? " rc" : ""}" onclick="tapCell(${a},${b})">${hidden ? "?" : a * b}</button>`;
+      h += `<button class="mt-c l${l}${sel ? " sel" : rc ? (main ? " rc main" : " rc") : ""}" onclick="tapCell(${a},${b})">${hidden ? "?" : a * b}</button>`;
     });
   });
   $("mtable").innerHTML = h;
 }
+const timesWord = n => n === 1 ? "פעם אחת" : n === 2 ? "פעמיים" : heb(n) + " פעמים";
+function rowsHtml(rows, per) {
+  const size = Math.max(6, Math.min(20, Math.floor(190 / Math.max(rows, per)) - 3));
+  const dot = `<i style="width:${size}px;height:${size}px"></i>`;
+  let h = `<div class="rowsviz">`;
+  for (let r = 1; r <= rows; r++) h += `<div class="rv-row"><span class="rv-dots">${dot.repeat(per)}</span><span class="rv-sum${r === rows ? " last" : ""}">${r * per}</span></div>`;
+  return h + "</div>";
+}
 function renderTblPanel() {
   if (!tblSel) { $("tblPanel").innerHTML = `<div class="tp-txt">👆 לחצו על משבצת בלוח</div>`; return; }
-  const [a, b] = tblSel;
-  $("tblPanel").innerHTML = `<span class="tp-eq ltr">${a} × ${b} = ${a * b}</span>${dotsHtml(a, b, 190)}
-    <div class="tp-txt">${a === 1 ? "שורה אחת" : a + " שורות"} של ${b}</div>`;
+  const [a, b] = tblSel, c = a * b;
+  const per = tblFlip ? b : a, rows = tblFlip ? a : b;
+  const jumps = Array.from({ length: rows }, (_, i) => (i + 1) * per);
+  const jumpsTxt = jumps.length > 5 ? `${jumps[0]}, ${jumps[1]}, ${jumps[2]} … ${c}` : jumps.join(", ");
+  const sum = rows === 1 ? `${per} = ${c}` : Array(rows).fill(per).join(" + ") + " = " + c;
+  $("tblPanel").innerHTML = `<span class="tp-eq ltr">${a} × ${b} = ${c}</span>
+    <div class="tp-head">${rows === 1 ? "שורה אחת" : rows + " שורות"}, ${per} בכל שורה</div>
+    ${rowsHtml(rows, per)}
+    <span class="tp-sum ltr">${sum}</span>
+    <div class="tp-why">💡 כפל הוא חיבור שחוזר על עצמו. ${rows === 1 ? `${per} פעם אחת זה פשוט ${per}.` : `במקום לחבר ${per} ${timesWord(rows)}, כותבים בקיצור <span class="ltr">${a} × ${b}</span>.`}</div>
+    <div class="tp-why">👀 ${tblFlip ? "בעמודה" : "בשורה"} עם המסגרת הזהובה בלוח רואים את הקפיצות של ${per}: <span class="ltr">${jumpsTxt}</span></div>
+    ${a === b ? "" : `<button class="mini-btn" style="margin-top:10px" onclick="flipTbl()">🔄 אפשר גם הפוך: ${per === 1 ? "שורה אחת" : per + " שורות"} של ${rows}</button>`}`;
 }
+function flipTbl() { tblFlip = !tblFlip; renderTable(); renderTblPanel(); }
 function tapCell(a, b) {
-  tblSel = [a, b]; tblRevealed[fkey(a, b)] = true;
+  tblSel = [a, b]; tblFlip = false; tblRevealed[fkey(a, b)] = true;
   renderTable(); renderTblPanel();
   hush(); beep(NOTES[(a + b) % 10], .12, "triangle", .08);
   say(sentence(a, b));
