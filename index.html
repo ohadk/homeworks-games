@@ -108,7 +108,13 @@ const GAMES = [
     grade: "d3", subject: "חשבון", icon: "🧮", title: "לוח הכפל",
     exam: null, link: "d3/math/multiplication-table/", storeKey: "multGameProgress",
     grad: "linear-gradient(135deg, #7b4be0, #2a1f7a)", floaties: ["🚀","⭐","🪐","✖️"],
-    coverLabel: "מהלוח", examLabel: "ציון במבחן לוח הכפל", blurb: "לומדים, שרים ומשחקים עד שיודעים בעל פה",
+    coverLabel: "מהלוח", coverAll: "הלוח", examLabel: "ציון במבחן לוח הכפל", blurb: "לומדים, שרים ומשחקים עד שיודעים בעל פה",
+  },
+  {
+    grade: "d3", subject: "הכתבות באנגלית", icon: "✏️", title: "Unit 2 part 3",
+    exam: "2026-12-17", link: "d3/english/2026-12-17-unit2-part3/", storeKey: "dictGame_2026-12-17",
+    grad: "linear-gradient(135deg, #ff7e9d, #a94fd0)", floaties: ["✏️","🔤","☁️","⭐"],
+    event: "ההכתבה", eventTo: "להכתבה", eventWas: "ההכתבה הייתה", coverLabel: "מהדרך", coverAll: "המילים", examLabel: "ציון במבחן ההכתבה",
   },
 ];
 
@@ -133,7 +139,7 @@ function myStatus(g) {
   const what = g.coverLabel || "מהחומר";
   if (st.summary && st.summary.total) {
     const pct = Math.round(st.summary.done / st.summary.total * 100);
-    parts.push(pct === 100 ? "🏆 כיסית את כל " + (g.coverLabel ? "הלוח" : "החומר") : pct > 0 ? "📊 כיסית " + pct + "% " + what : "");
+    parts.push(pct === 100 ? "🏆 כיסית את כל " + (g.coverAll || "החומר") : pct > 0 ? "📊 כיסית " + pct + "% " + what : "");
   }
   if (st.examBest != null) parts.push("🎓 " + (g.examLabel || "ציון במבחן המסכם") + ": " + (st.examLast != null ? st.examLast : st.examBest));
   const text = parts.filter(Boolean).join(" · ");
@@ -141,15 +147,16 @@ function myStatus(g) {
 }
 function upcomingCard(g) {
   const d = daysUntil(g);
-  const when = d === 0 ? "המבחן היום — בהצלחה! 🍀" : d === 1 ? "המבחן מחר!" : "";
+  const ev = g.event || "המבחן";
+  const when = d === 0 ? ev + " היום — בהצלחה! 🍀" : d === 1 ? ev + " מחר!" : "";
   const bubble = d > 1
-    ? `<div class="count-bubble"><div class="num">${d}</div><div class="lbl">ימים למבחן</div></div>`
-    : `<div class="count-bubble"><div class="num">${d === 1 ? "מחר" : "היום"}</div><div class="lbl">המבחן!</div></div>`;
+    ? `<div class="count-bubble"><div class="num">${d}</div><div class="lbl">ימים ${g.eventTo || "למבחן"}</div></div>`
+    : `<div class="count-bubble"><div class="num">${d === 1 ? "מחר" : "היום"}</div><div class="lbl">${ev}!</div></div>`;
   return `<a class="game-card" href="${g.link}" style="background:${g.grad}">
     ${floatiesHtml(g)}
     <div class="subject">${g.icon} ${g.subject}</div>
     <div class="game-title">${g.title}</div>
-    <div class="exam-line">📅 המבחן ב${fmtDate(g)} ${when ? "· " + when : ""}</div>
+    <div class="exam-line">📅 ${ev} ב${fmtDate(g)} ${when ? "· " + when : ""}</div>
     ${myStatus(g)}
     <div class="count-row">${bubble}<div class="cta">יאללה לתרגל! ⬅️</div></div>
   </a>`;
@@ -170,7 +177,7 @@ function pastCard(g) {
     ${floatiesHtml(g)}
     <div class="subject">${g.icon} ${g.subject}</div>
     <div class="game-title">${g.title}</div>
-    <div class="exam-line">✅ המבחן היה ב${fmtDate(g)}</div>
+    <div class="exam-line">✅ ${g.eventWas || "המבחן היה"} ב${fmtDate(g)}</div>
     ${myStatus(g)}
     <div class="badge">עבר לפני ${d === 1 ? "יום" : d + " ימים"} · עדיין כיף לתרגל 😎</div>
   </a>`;
@@ -182,7 +189,7 @@ function classSummary(c) {
   const next = games.filter(g => g.exam && daysUntil(g) >= 0).sort((a,b) => daysUntil(a) - daysUntil(b))[0];
   if (next) {
     const d = daysUntil(next);
-    lines.push("🎯 המבחן הבא: " + next.subject + (d === 0 ? " — היום!" : d === 1 ? " — מחר!" : " — בעוד " + d + " ימים"));
+    lines.push("🎯 הבא בתור: " + next.subject + (d === 0 ? " — היום!" : d === 1 ? " — מחר!" : " — בעוד " + d + " ימים"));
   } else {
     const subjects = [...new Set(games.map(g => g.subject))];
     if (subjects.length) lines.push(subjects.join(" · "));
@@ -222,9 +229,9 @@ function renderClass(c) {
     html += `<div class="filters"><button class="filter${subjectFilter ? "" : " on"}" data-s="">הכול</button>` +
       subjects.map(s => `<button class="filter${subjectFilter === s ? " on" : ""}" data-s="${s.replace(/"/g, "&quot;")}">${all.find(g => g.subject === s).icon} ${s}</button>`).join("") + `</div>`;
   }
-  if (upcoming.length) html += `<div class="section-title">🎯 המבחן הבא</div>` + upcoming.map(upcomingCard).join("");
+  if (upcoming.length) html += `<div class="section-title">🎯 מה בקרוב?</div>` + upcoming.map(upcomingCard).join("");
   if (free.length) html += `<div class="section-title">🎮 תרגול חופשי</div>` + free.map(freeCard).join("");
-  if (past.length) html += `<div class="section-title">🗂️ מבחנים שהיו</div>` + past.map(pastCard).join("");
+  if (past.length) html += `<div class="section-title">🗂️ מה שכבר היה</div>` + past.map(pastCard).join("");
   if (!games.length) html += `<div class="section-title">אין תרגולים עדיין — בקרוב!</div>`;
   $("content").innerHTML = html;
   document.querySelectorAll(".filter").forEach(b => b.onclick = () => { subjectFilter = b.dataset.s || null; renderClass(c); });

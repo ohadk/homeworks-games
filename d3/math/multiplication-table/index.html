@@ -415,7 +415,7 @@
 
 <script>
 /* ================= BASICS ================= */
-const VERSION = "גרסה 3 · עודכן 16.12.2026";
+const VERSION = "גרסה 4 · עודכן 16.12.2026";
 const STORE_KEY = "multGameProgress";
 const ALL = [1,2,3,4,5,6,7,8,9,10];
 const NOTES = [262, 294, 330, 392, 440, 523, 587, 659, 784, 880];
@@ -432,6 +432,7 @@ let totalScore = store.score, streak = 0, currentScreen = "menu";
 const screens = ["menu","explain","table","sing","quiz","speed","memory","exam","result"];
 function show(name) {
   currentScreen = name;
+  if (name !== "result" && name !== "menu") document.querySelectorAll(".confetti").forEach(el => el.remove());
   screens.forEach(s => $("screen-" + s).classList.toggle("hidden", s !== name));
   $("homeBtn").classList.toggle("hidden", name === "menu");
   document.body.classList.toggle("playing", name !== "menu");

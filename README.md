@@ -17,3 +17,4 @@
 | ה1 | תנ"ך | 27.11.2026 | ויקרא ובמדבר | `ido/tanach/2026-11-27-vayikra-bamidbar/` |
 | ה1 | מדעים | 17.12.2026 | משאבי טבע, סלעים וקרקעות | `ido/science/2026-12-17-natural-resources-rocks/` |
 | ד3 | חשבון | תרגול חופשי | לוח הכפל | `d3/math/multiplication-table/` |
+| ד3 | הכתבות באנגלית | 17.12.2026 | Unit 2 part 3 | `d3/english/2026-12-17-unit2-part3/` |
