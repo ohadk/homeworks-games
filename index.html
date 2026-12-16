@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>🎓 מבחנים ושיעורי בית ה1</title>
+<title>🎓 מבחנים ושיעורי בית</title>
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   body {
@@ -11,6 +11,7 @@
     background: linear-gradient(180deg, #2b2d6e 0%, #4b3f9e 45%, #7b5fc0 100%);
     min-height: 100vh; color: #1a2b4a; overflow-x: hidden;
   }
+  button { font-family: inherit; touch-action: manipulation; }
   .star { position: fixed; color: #fff; opacity: .7; animation: twinkle 3s ease-in-out infinite; z-index: 0; }
   @keyframes twinkle { 50% { opacity: .15; transform: scale(.8); } }
 
@@ -49,39 +50,71 @@
   .my-status { display: inline-block; background: rgba(255,255,255,.92); color: #1a2b4a; border-radius: 999px;
     padding: 6px 14px; font-size: 14px; font-weight: 800; margin-top: 10px; box-shadow: 0 3px 0 rgba(0,0,0,.15); }
   .footer-note { text-align: center; color: #c9c2ef; font-size: 13px; margin-top: 26px; }
+
+  .class-card { position: relative; display: flex; align-items: center; gap: 16px; text-decoration: none;
+    border-radius: 26px; padding: 24px 22px; margin-bottom: 18px; color: #fff; overflow: hidden;
+    box-shadow: 0 8px 0 rgba(0,0,0,.25); transition: transform .15s; }
+  .class-card:hover { transform: translateY(-3px) scale(1.01); }
+  .class-card:active { transform: translateY(2px); }
+  .class-emoji { font-size: 64px; line-height: 1; animation: floaty 4s ease-in-out infinite; }
+  .class-name { font-size: clamp(28px, 7vw, 38px); font-weight: 800; text-shadow: 0 2px 0 rgba(0,0,0,.2); }
+  .class-info { font-size: 15px; font-weight: 600; opacity: .95; margin-top: 4px; line-height: 1.5; }
+  .class-go { margin-right: auto; font-size: 30px; }
+  .mine-tag { position: absolute; top: 12px; left: 14px; background: rgba(255,255,255,.92); color: #1a2b4a;
+    border-radius: 999px; padding: 3px 10px; font-size: 12px; font-weight: 800; }
+
+  .top-row { display: flex; justify-content: center; margin-bottom: 6px; }
+  .back-chip { display: inline-block; background: rgba(255,255,255,.18); color: #fff; text-decoration: none;
+    border-radius: 999px; padding: 8px 16px; font-size: 14px; font-weight: 700; }
+  .filters { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin: 4px 0 6px; }
+  .filter { background: rgba(255,255,255,.16); color: #fff; border: 2px solid transparent; border-radius: 999px;
+    padding: 8px 14px; font-size: 14.5px; font-weight: 700; cursor: pointer; }
+  .filter.on { background: #fff; color: #2b2d6e; }
 </style>
 </head>
 <body>
 <div class="container">
   <header>
-    <h1>🎓 מבחנים ושיעורי בית ה1</h1>
-    <p>כל החזרות למבחנים — במקום אחד!</p>
+    <h1 id="pageTitle"></h1>
+    <p id="pageSub"></p>
   </header>
   <div id="content"></div>
   <div class="footer-note" id="footerNote"></div>
 </div>
 
 <script>
+const CLASSES = [
+  { id: "h1", name: "כיתה ה1", emoji: "🦉", grad: "linear-gradient(135deg, #36a3dd, #155a9e)" },
+  { id: "d3", name: "כיתה ד3", emoji: "🦊", grad: "linear-gradient(135deg, #ff9d4d, #d9482b)" },
+];
+
 const GAMES = [
   {
-    subject: "גאוגרפיה", icon: "🌋", title: "הים התיכון",
+    grade: "h1", subject: "גאוגרפיה", icon: "🌋", title: "הים התיכון",
     exam: "2026-11-17", link: "ido/geography/2026-11-16-mediterranean/", storeKey: "geoGameProgress",
     grad: "linear-gradient(135deg, #36a3dd, #155a9e)", floaties: ["🌊","🌋","🏝️","⛵"],
   },
   {
-    subject: "תנ\"ך", icon: "📜", title: "ויקרא ובמדבר",
+    grade: "h1", subject: "תנ\"ך", icon: "📜", title: "ויקרא ובמדבר",
     exam: "2026-11-27", link: "ido/tanach/2026-11-27-vayikra-bamidbar/", storeKey: "tanachGameProgress",
     grad: "linear-gradient(135deg, #c99a4b, #8a5f22)", floaties: ["📜","🕊️","⛺","🌾"],
   },
   {
-    subject: "מדעים", icon: "🔬", title: "משאבי טבע, סלעים וקרקעות",
+    grade: "h1", subject: "מדעים", icon: "🔬", title: "משאבי טבע, סלעים וקרקעות",
     exam: "2026-12-17", link: "ido/science/2026-12-17-natural-resources-rocks/", storeKey: "scienceGameProgress",
     grad: "linear-gradient(135deg, #3fae86, #1c6b52)", floaties: ["🪨","💎","🌱","🔬"],
   },
+  {
+    grade: "d3", subject: "חשבון", icon: "🧮", title: "לוח הכפל",
+    exam: null, link: "d3/math/multiplication-table/", storeKey: "multGameProgress",
+    grad: "linear-gradient(135deg, #7b4be0, #2a1f7a)", floaties: ["🚀","⭐","🪐","✖️"],
+    coverLabel: "מהלוח", examLabel: "ציון במבחן לוח הכפל", blurb: "לומדים, שרים ומשחקים עד שיודעים בעל פה",
+  },
 ];
 
+const $ = id => document.getElementById(id);
 const today = new Date(); today.setHours(0,0,0,0);
-function examDate(g) { const d = new Date(g.exam + "T00:00:00"); return d; }
+function examDate(g) { return new Date(g.exam + "T00:00:00"); }
 function daysUntil(g) { return Math.round((examDate(g) - today) / 86400000); }
 function fmtDate(g) {
   const d = examDate(g);
@@ -89,7 +122,7 @@ function fmtDate(g) {
     d.getDate() + "." + (d.getMonth()+1) + "." + d.getFullYear();
 }
 function floatiesHtml(g) {
-  const pos = [["6%","10%"],["82%","16%"],["38%","12%"],["60%","40%"]];
+  const pos = [["90%","8%"],["74%","30%"],["58%","6%"],["87%","54%"]];
   return '<span class="floaties">' + g.floaties.map((e,i) =>
     `<span style="right:${pos[i][0]};top:${pos[i][1]};animation-delay:${i*0.7}s">${e}</span>`).join("") + "</span>";
 }
@@ -97,11 +130,12 @@ function myStatus(g) {
   let st = {};
   try { st = JSON.parse(localStorage.getItem(g.storeKey) || "{}"); } catch (e) {}
   const parts = [];
+  const what = g.coverLabel || "מהחומר";
   if (st.summary && st.summary.total) {
     const pct = Math.round(st.summary.done / st.summary.total * 100);
-    parts.push(pct === 100 ? "🏆 כיסית את כל החומר" : pct > 0 ? "📊 כיסית " + pct + "% מהחומר" : "");
+    parts.push(pct === 100 ? "🏆 כיסית את כל " + (g.coverLabel ? "הלוח" : "החומר") : pct > 0 ? "📊 כיסית " + pct + "% " + what : "");
   }
-  if (st.examBest != null) parts.push("🎓 ציון במבחן המסכם: " + (st.examLast != null ? st.examLast : st.examBest));
+  if (st.examBest != null) parts.push("🎓 " + (g.examLabel || "ציון במבחן המסכם") + ": " + (st.examLast != null ? st.examLast : st.examBest));
   const text = parts.filter(Boolean).join(" · ");
   return text ? `<div class="my-status">${text}</div>` : "";
 }
@@ -120,6 +154,16 @@ function upcomingCard(g) {
     <div class="count-row">${bubble}<div class="cta">יאללה לתרגל! ⬅️</div></div>
   </a>`;
 }
+function freeCard(g) {
+  return `<a class="game-card" href="${g.link}" style="background:${g.grad}">
+    ${floatiesHtml(g)}
+    <div class="subject">${g.icon} ${g.subject}</div>
+    <div class="game-title">${g.title}</div>
+    <div class="exam-line">${g.blurb || "תרגול חופשי — מתי שרוצים"}</div>
+    ${myStatus(g)}
+    <div class="count-row"><div class="cta" style="margin-right:0">יאללה לשחק! ⬅️</div></div>
+  </a>`;
+}
 function pastCard(g) {
   const d = -daysUntil(g);
   return `<a class="game-card past" href="${g.link}" style="background:${g.grad}">
@@ -131,15 +175,68 @@ function pastCard(g) {
     <div class="badge">עבר לפני ${d === 1 ? "יום" : d + " ימים"} · עדיין כיף לתרגל 😎</div>
   </a>`;
 }
-const upcoming = GAMES.filter(g => daysUntil(g) >= 0).sort((a,b) => daysUntil(a) - daysUntil(b));
-const past = GAMES.filter(g => daysUntil(g) < 0).sort((a,b) => daysUntil(b) - daysUntil(a));
-let html = "";
-if (upcoming.length) html += `<div class="section-title">🎯 המבחן הבא</div>` + upcoming.map(upcomingCard).join("");
-if (past.length) html += `<div class="section-title">🗂️ מבחנים שהיו</div>` + past.map(pastCard).join("");
-if (!upcoming.length && !past.length) html = `<div class="section-title">אין תרגולים עדיין — בקרוב!</div>`;
-document.getElementById("content").innerHTML = html;
-document.getElementById("footerNote").textContent =
-  "ההתקדמות בכל משחק נשמרת בדפדפן · " + GAMES.length + " תרגולים באתר";
+
+function classSummary(c) {
+  const games = GAMES.filter(g => g.grade === c.id);
+  const lines = [games.length === 1 ? "תרגול אחד" : games.length + " תרגולים"];
+  const next = games.filter(g => g.exam && daysUntil(g) >= 0).sort((a,b) => daysUntil(a) - daysUntil(b))[0];
+  if (next) {
+    const d = daysUntil(next);
+    lines.push("🎯 המבחן הבא: " + next.subject + (d === 0 ? " — היום!" : d === 1 ? " — מחר!" : " — בעוד " + d + " ימים"));
+  } else {
+    const subjects = [...new Set(games.map(g => g.subject))];
+    if (subjects.length) lines.push(subjects.join(" · "));
+  }
+  return lines.join("<br>");
+}
+function renderPicker() {
+  document.title = "🎓 מבחנים ושיעורי בית";
+  $("pageTitle").textContent = "🎓 מבחנים ושיעורי בית";
+  $("pageSub").textContent = "באיזו כיתה אתם?";
+  let mine = null;
+  try { mine = localStorage.getItem("homeLastClass"); } catch (e) {}
+  $("content").innerHTML = CLASSES.map(c => `
+    <a class="class-card" href="#${c.id}" style="background:${c.grad}">
+      ${mine === c.id ? '<span class="mine-tag">⭐ הייתי כאן</span>' : ""}
+      <span class="class-emoji">${c.emoji}</span>
+      <span><div class="class-name">${c.name}</div><div class="class-info">${classSummary(c)}</div></span>
+      <span class="class-go">⬅️</span>
+    </a>`).join("");
+  $("footerNote").textContent = "ההתקדמות בכל משחק נשמרת בדפדפן · " + GAMES.length + " תרגולים באתר";
+}
+let subjectFilter = null;
+function renderClass(c) {
+  try { localStorage.setItem("homeLastClass", c.id); } catch (e) {}
+  document.title = "🎓 " + c.name + " — מבחנים ושיעורי בית";
+  $("pageTitle").textContent = c.emoji + " " + c.name;
+  $("pageSub").textContent = "כל החזרות והתרגולים — במקום אחד!";
+  const all = GAMES.filter(g => g.grade === c.id);
+  const subjects = [...new Set(all.map(g => g.subject))];
+  if (!subjects.includes(subjectFilter)) subjectFilter = null;
+  const games = all.filter(g => !subjectFilter || g.subject === subjectFilter);
+  const upcoming = games.filter(g => g.exam && daysUntil(g) >= 0).sort((a,b) => daysUntil(a) - daysUntil(b));
+  const free = games.filter(g => !g.exam);
+  const past = games.filter(g => g.exam && daysUntil(g) < 0).sort((a,b) => daysUntil(b) - daysUntil(a));
+  let html = `<div class="top-row"><a class="back-chip" href="#">➡️ החלפת כיתה</a></div>`;
+  if (subjects.length > 1) {
+    html += `<div class="filters"><button class="filter${subjectFilter ? "" : " on"}" data-s="">הכול</button>` +
+      subjects.map(s => `<button class="filter${subjectFilter === s ? " on" : ""}" data-s="${s.replace(/"/g, "&quot;")}">${all.find(g => g.subject === s).icon} ${s}</button>`).join("") + `</div>`;
+  }
+  if (upcoming.length) html += `<div class="section-title">🎯 המבחן הבא</div>` + upcoming.map(upcomingCard).join("");
+  if (free.length) html += `<div class="section-title">🎮 תרגול חופשי</div>` + free.map(freeCard).join("");
+  if (past.length) html += `<div class="section-title">🗂️ מבחנים שהיו</div>` + past.map(pastCard).join("");
+  if (!games.length) html += `<div class="section-title">אין תרגולים עדיין — בקרוב!</div>`;
+  $("content").innerHTML = html;
+  document.querySelectorAll(".filter").forEach(b => b.onclick = () => { subjectFilter = b.dataset.s || null; renderClass(c); });
+  $("footerNote").textContent = "ההתקדמות בכל משחק נשמרת בדפדפן · " + all.length + (all.length === 1 ? " תרגול" : " תרגולים") + " ב" + c.name;
+}
+function route() {
+  const c = CLASSES.find(x => x.id === location.hash.slice(1));
+  if (c) renderClass(c); else { subjectFilter = null; renderPicker(); }
+  window.scrollTo({ top: 0 });
+}
+window.addEventListener("hashchange", route);
+route();
 
 for (let i = 0; i < 24; i++) {
   const s = document.createElement("div");

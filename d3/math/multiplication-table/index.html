@@ -1,0 +1,969 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🚀 כוכב הכפל — לומדים את לוח הכפל</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  button { font-family: inherit; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+  body {
+    font-family: "Rubik", "Arial Hebrew", "Segoe UI", Arial, sans-serif;
+    background: linear-gradient(180deg, #141a4d 0%, #35288a 50%, #6d3fc4 100%);
+    min-height: 100vh; color: #231a52; overflow-x: hidden;
+  }
+  .star { position: fixed; color: #fff; opacity: .7; animation: twinkle 3s ease-in-out infinite; z-index: 0; pointer-events: none; }
+  @keyframes twinkle { 50% { opacity: .15; transform: scale(.8); } }
+  .ltr { direction: ltr; unicode-bidi: isolate; display: inline-block; }
+
+  .container { position: relative; z-index: 1; max-width: 680px; margin: 0 auto; padding: 20px 16px 120px; }
+  header { text-align: center; margin-bottom: 16px; }
+  header h1 { color: #fff; font-size: clamp(28px, 7vw, 42px); text-shadow: 0 3px 0 rgba(0,0,0,.3); }
+  header p { color: #d9d4f7; font-size: 16px; margin-top: 6px; }
+  body.playing header { display: none; }
+  body.playing .scorebar { margin-top: 40px; }
+
+  .scorebar { display: flex; justify-content: center; gap: 10px; margin: 12px 0 18px; flex-wrap: wrap; }
+  .chip { background: #fbfaff; border-radius: 999px; padding: 8px 16px; font-weight: 700; font-size: 16px;
+    box-shadow: 0 3px 0 rgba(0,0,0,.25); display: flex; align-items: center; gap: 6px; }
+
+  .card { background: #fbfaff; border-radius: 22px; padding: 20px; box-shadow: 0 8px 0 rgba(0,0,0,.28);
+    margin-bottom: 16px; animation: pop .25s ease; }
+  .card.tight { padding: 14px 12px; }
+  @keyframes pop { from { transform: scale(.96); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  .card-title { font-weight: 800; font-size: 18px; margin-bottom: 12px; text-align: center; }
+
+  .menu-btn { display: flex; align-items: center; gap: 14px; width: 100%; text-align: right;
+    background: #fff; border: 3px solid transparent; border-radius: 18px; padding: 14px 16px; margin-bottom: 10px;
+    font-size: 18px; font-weight: 700; color: #231a52; cursor: pointer;
+    box-shadow: 0 5px 0 rgba(40,20,110,.2); transition: transform .12s, border-color .12s; }
+  .menu-btn:last-child { margin-bottom: 0; }
+  .menu-btn:hover { transform: translateY(-2px); border-color: #ffc93c; }
+  .menu-btn:active { transform: translateY(2px); box-shadow: 0 2px 0 rgba(40,20,110,.2); }
+  .menu-btn .emoji { font-size: 32px; }
+  .menu-btn small { display: block; font-weight: 400; color: #6a628f; font-size: 14px; margin-top: 2px; }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 7px; justify-content: center; direction: ltr; }
+  .chipb { min-width: 40px; height: 40px; padding: 0 10px; border-radius: 12px; border: 2px solid #d9d2f3; background: #fff;
+    font-size: 17px; font-weight: 800; color: #231a52; cursor: pointer; }
+  .chipb.on { background: #6c4bd8; border-color: #6c4bd8; color: #fff; }
+  .hint { text-align: center; color: #6a628f; font-size: 14px; margin: 8px 0 12px; }
+
+  .big-btn { display: block; width: 100%; background: linear-gradient(180deg, #ffd65c, #ffb81f);
+    color: #4a3200; border: none; border-radius: 16px; padding: 15px; font-size: 19px; font-weight: 800; cursor: pointer;
+    box-shadow: 0 5px 0 #c98a08; margin-top: 10px; transition: transform .12s; }
+  .big-btn:active { transform: translateY(2px); box-shadow: 0 2px 0 #c98a08; }
+  .big-btn.secondary { background: #ebe6fb; color: #3b2d8a; box-shadow: 0 5px 0 #c3b8ea; }
+  .btn-row { display: flex; gap: 8px; margin-top: 12px; }
+  .btn-row .big-btn { margin-top: 0; padding: 13px 6px; font-size: 16px; }
+  .mini-btn { background: #ebe6fb; color: #3b2d8a; border: none; border-radius: 999px; padding: 8px 14px;
+    font-size: 14px; font-weight: 800; cursor: pointer; }
+
+  .q-count { text-align: center; color: #6a628f; font-weight: 700; margin-bottom: 10px; }
+  .question { font-size: clamp(34px, 10vw, 48px); font-weight: 800; text-align: center; margin: 6px 0 18px; }
+  .answers { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; direction: ltr; }
+  .ans { background: #efebfc; border: 3px solid #d9d2f3; border-radius: 16px; padding: 16px 8px;
+    font-size: 26px; font-weight: 800; color: #231a52; cursor: pointer; transition: transform .1s; }
+  .ans.correct { background: #d3f8d8; border-color: #35c759; animation: bounce .4s; }
+  .ans.wrong { background: #ffd9d9; border-color: #ff5252; animation: shake .4s; }
+  .ans:disabled { cursor: default; opacity: .9; }
+  @keyframes bounce { 30% { transform: scale(1.06); } 60% { transform: scale(.98); } }
+  @keyframes shake { 20% { transform: translateX(6px); } 40% { transform: translateX(-6px); } 60% { transform: translateX(4px); } 80% { transform: translateX(-4px); } }
+  .feedback { text-align: center; font-size: 17px; font-weight: 700; min-height: 30px; margin-top: 14px; line-height: 1.5; }
+  .feedback .fact { display: block; font-weight: 400; font-size: 15px; color: #6a628f; }
+
+  .track { background: #fbfaff; border-radius: 22px; padding: 22px 18px 12px; margin-bottom: 14px;
+    box-shadow: 0 6px 0 rgba(0,0,0,.28); display: flex; align-items: center; gap: 10px; }
+  .track .side { font-size: 24px; }
+  .trail { position: relative; flex: 1; height: 14px; background: #e6e0f8; border-radius: 999px; }
+  .trail-fill { position: absolute; top: 0; right: 0; bottom: 0; width: 0; border-radius: 999px;
+    background: linear-gradient(270deg, #6c4bd8, #ffc93c); transition: width .6s ease; }
+  .climber { position: absolute; top: -26px; right: 0; font-size: 24px; transition: right .6s ease; transform: translateX(50%) scaleX(-1); }
+
+  .dots { display: inline-grid; direction: ltr; vertical-align: middle; }
+  .dots i { display: block; width: 100%; aspect-ratio: 1; border-radius: 50%; background: #6c4bd8; }
+
+  /* explain */
+  .stepper-row { display: flex; align-items: flex-start; justify-content: center; gap: 12px; direction: ltr; }
+  .stepper { text-align: center; }
+  .stepper .ctl { display: flex; align-items: center; gap: 6px; }
+  .stepper button { width: 40px; height: 40px; border-radius: 12px; border: none; background: #ebe6fb; color: #3b2d8a;
+    font-size: 24px; font-weight: 800; cursor: pointer; }
+  .stepper .val { font-size: 40px; font-weight: 800; min-width: 52px; }
+  .stepper label { display: block; font-size: 13px; color: #6a628f; font-weight: 700; margin-top: 2px; }
+  .times { font-size: 34px; font-weight: 800; color: #6c4bd8; margin-top: 2px; }
+  .ex-sentence { text-align: center; font-size: 20px; font-weight: 800; margin: 14px 0 10px; }
+  .grp { display: flex; align-items: center; justify-content: center; gap: 8px; background: #f1edfc; border: 2px solid transparent;
+    border-radius: 12px; padding: 4px 8px; margin: 0 auto 5px; width: fit-content; max-width: 100%; transition: all .2s; }
+  .grp.lit { background: #fff3c9; border-color: #ffc93c; transform: scale(1.03); }
+  .grp-items { white-space: nowrap; letter-spacing: 1px; line-height: 1.25; }
+  .grp-sum { min-width: 34px; font-weight: 800; font-size: 17px; color: #b57600; text-align: center; }
+  .ex-add { display: block; text-align: center; font-size: 17px; font-weight: 700; color: #6a628f; margin-top: 10px; line-height: 1.5; }
+  .ex-eq { display: block; text-align: center; font-size: 34px; font-weight: 800; color: #6c4bd8; margin-top: 4px; }
+  .ex-note { text-align: center; font-size: 15px; font-weight: 700; color: #156b2a; min-height: 22px; margin-top: 10px; line-height: 1.4; }
+
+  /* table */
+  .mtable { direction: ltr; display: grid; grid-template-columns: repeat(11, 1fr); gap: 3px; }
+  .mtable > * { aspect-ratio: 1; display: flex; align-items: center; justify-content: center; border-radius: 7px;
+    font-weight: 800; font-size: clamp(11px, 3.3vw, 17px); border: none; padding: 0; }
+  .mt-h { background: #6c4bd8; color: #fff; }
+  .mt-h.on { background: #ffc93c; color: #231a52; }
+  .mt-c { background: #eeeaf9; color: #231a52; cursor: pointer; }
+  .mt-c.l1 { background: #ffe9a6; }
+  .mt-c.l2 { background: #b9efc4; }
+  .mt-c.rc { box-shadow: inset 0 0 0 2px #a996ee; }
+  .mt-c.sel { background: #6c4bd8; color: #fff; transform: scale(1.14); position: relative; z-index: 2; }
+  .tbl-panel { text-align: center; margin-top: 14px; min-height: 60px; }
+  .tp-eq { font-size: 34px; font-weight: 800; color: #6c4bd8; display: block; }
+  .tp-txt { font-size: 15px; color: #6a628f; font-weight: 700; margin-top: 6px; }
+  .legend { display: flex; justify-content: center; gap: 12px; font-size: 13px; color: #6a628f; font-weight: 700; margin-top: 12px; flex-wrap: wrap; }
+  .legend b { display: inline-block; width: 14px; height: 14px; border-radius: 4px; vertical-align: -2px; margin-left: 4px; }
+  .tools { display: flex; justify-content: center; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+
+  /* sing */
+  .sing-big { display: block; text-align: center; font-size: clamp(38px, 11vw, 54px); font-weight: 800; color: #6c4bd8; margin-top: 14px; min-height: 64px; }
+  .sing-words { text-align: center; font-size: 18px; font-weight: 700; min-height: 26px; color: #231a52; }
+  .sing-list { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; direction: ltr; margin-top: 14px; }
+  .sing-line { background: #f1edfc; border-radius: 10px; padding: 7px 4px; text-align: center; font-weight: 800; font-size: 17px; transition: all .2s; }
+  .sing-line.lit { background: #ffc93c; transform: scale(1.06); }
+  .sing-line.done { background: #d3f8d8; }
+  .voice-note { text-align: center; font-size: 13.5px; color: #a8572b; margin-top: 10px; }
+
+  /* keypad */
+  .pad-q { text-align: center; font-size: clamp(36px, 11vw, 52px); font-weight: 800; direction: ltr; margin: 4px 0 12px; }
+  .pad-in { display: inline-block; min-width: 86px; padding: 0 10px; border-bottom: 5px solid #6c4bd8; color: #6c4bd8; border-radius: 6px; }
+  .pad-in.ok { background: #d3f8d8; border-color: #35c759; color: #156b2a; }
+  .pad-in.bad { background: #ffd9d9; border-color: #ff5252; color: #8f1d1d; }
+  .keypad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; direction: ltr; max-width: 330px; margin: 0 auto; }
+  .keypad button { height: 58px; border-radius: 14px; border: none; background: #efebfc; font-size: 26px; font-weight: 800;
+    color: #231a52; cursor: pointer; box-shadow: 0 4px 0 #cfc5ee; }
+  .keypad button:active { transform: translateY(3px); box-shadow: 0 1px 0 #cfc5ee; }
+  .keypad button.act { background: #ffd65c; box-shadow: 0 4px 0 #c98a08; font-size: 22px; }
+  .timerbar { height: 12px; background: #e6e0f8; border-radius: 999px; overflow: hidden; margin-bottom: 8px; }
+  .timerbar > div { height: 100%; width: 100%; background: linear-gradient(90deg, #35c759, #ffc93c, #ff5252); border-radius: 999px; transition: width .1s linear; }
+  .sp-stats { display: flex; justify-content: space-between; font-weight: 800; font-size: 16px; margin-bottom: 4px; color: #6a628f; }
+
+  /* memory */
+  .memory-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+  @media (max-width: 520px) { .memory-grid { grid-template-columns: repeat(3, 1fr); } }
+  .mem-card { aspect-ratio: 1; perspective: 600px; cursor: pointer; border: none; background: none; padding: 0; }
+  .mem-inner { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; transition: transform .4s; }
+  .mem-card.flipped .mem-inner { transform: rotateY(180deg); }
+  .mem-face { position: absolute; inset: 0; backface-visibility: hidden; border-radius: 14px;
+    display: flex; align-items: center; justify-content: center; font-weight: 800; direction: ltr; }
+  .mem-back { background: linear-gradient(135deg, #6c4bd8, #3b2d8a); color: #fff; font-size: 30px; }
+  .mem-front { background: #fff; border: 3px solid #ffc93c; transform: rotateY(180deg); font-size: clamp(20px, 6vw, 28px); color: #231a52; }
+  .mem-card.q .mem-front { background: #fff7de; }
+  .mem-card.matched .mem-front { background: #d3f8d8; border-color: #35c759; }
+
+  /* progress */
+  .badges { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; direction: ltr; margin-bottom: 12px; }
+  .bdg { width: 44px; padding: 6px 0; border-radius: 12px; background: #ebe6fb; color: #a79bd6; font-weight: 800; font-size: 15px; text-align: center; }
+  .bdg.on { background: linear-gradient(180deg, #ffd65c, #ffb81f); color: #4a3200; box-shadow: 0 3px 0 #c98a08; }
+  .cov-bar { height: 14px; background: #e6e0f8; border-radius: 999px; overflow: hidden; }
+  .cov-bar > div { height: 100%; background: linear-gradient(90deg, #35c759, #9be15d); border-radius: 999px; width: 0; transition: width .5s; }
+  .cov-total { text-align: center; margin-top: 8px; font-size: 15px; font-weight: 800; color: #156b2a; }
+  .stat-line { text-align: center; margin-top: 6px; font-size: 14.5px; font-weight: 800; color: #8a5a00; }
+  .reset-link { display: block; margin: 10px auto 0; background: none; border: none; color: #a79bd6; font-size: 13px; cursor: pointer; text-decoration: underline; }
+  .version-tag { text-align: center; color: #d9d4f7; font-size: 13px; margin-top: 12px; }
+  .home-page-link { display: block; text-align: center; margin-top: 8px; color: #fff; font-size: 14px; font-weight: 700; }
+
+  .result-card { text-align: center; }
+  .result-card .big-emoji { font-size: 72px; display: block; margin-bottom: 6px; animation: bounce .6s; }
+  .result-card h2 { font-size: 25px; margin-bottom: 8px; }
+  .result-card p { color: #6a628f; font-size: 17px; margin-bottom: 12px; line-height: 1.5; }
+  .stars { font-size: 34px; letter-spacing: 6px; margin-bottom: 8px; }
+  .grade { font-size: 68px; font-weight: 800; line-height: 1.1; color: #6c4bd8; }
+  .ex-miss { background: #fff1f1; border-radius: 12px; padding: 9px 12px; margin: 7px 0; font-size: 16px; font-weight: 700; text-align: center; }
+  .ex-miss s { color: #b23b3b; }
+  .ex-miss b { color: #156b2a; }
+
+  .confetti { position: fixed; top: -12px; z-index: 50; font-size: 22px; animation: fall linear forwards; pointer-events: none; }
+  @keyframes fall { to { transform: translateY(110vh) rotate(720deg); } }
+  .party-backdrop { position: fixed; inset: 0; background: rgba(10,8,40,.7); z-index: 40; }
+  .party-overlay { position: fixed; inset: 0; z-index: 60; display: flex; align-items: center; justify-content: center; padding: 18px; }
+  .party-card { background: #fbfaff; border-radius: 26px; padding: 26px 22px; max-width: 420px; width: 100%; text-align: center;
+    box-shadow: 0 10px 0 rgba(0,0,0,.35); animation: pop .35s ease; }
+  .party-card .big-emoji { font-size: 84px; display: block; animation: bounce .8s infinite; }
+  .party-card h2 { font-size: 24px; margin: 8px 0; }
+  .party-card p { font-size: 16px; line-height: 1.5; margin-bottom: 12px; color: #6a628f; }
+  .toast { position: fixed; bottom: 22px; left: 50%; transform: translate(-50%, 90px); background: #231a52; color: #fff;
+    padding: 12px 20px; border-radius: 999px; font-weight: 800; font-size: 16px; z-index: 70; transition: transform .3s, opacity .3s; opacity: 0; pointer-events: none;
+    box-shadow: 0 6px 0 rgba(0,0,0,.3); white-space: nowrap; }
+  .toast.on { transform: translate(-50%, 0); opacity: 1; }
+
+  .home-link { position: absolute; top: 12px; right: 12px; z-index: 10; background: #fbfaff; border: none;
+    border-radius: 999px; padding: 10px 14px; font-weight: 800; font-size: 14px; cursor: pointer;
+    box-shadow: 0 4px 0 rgba(0,0,0,.3); color: #231a52; }
+  .hidden { display: none !important; }
+  @media (max-width: 520px) { header { padding: 0 20px; } .container { padding-top: 14px; } }
+</style>
+</head>
+<body>
+<button class="home-link hidden" id="homeBtn" onclick="goHome()">🛸 תפריט</button>
+
+<div class="container">
+  <header>
+    <h1>🚀 כוכב הכפל</h1>
+    <p>לומדים את לוח הכפל בעל פה — רואים, שרים ומשחקים!</p>
+  </header>
+
+  <div class="scorebar">
+    <div class="chip">⭐ ניקוד: <span id="totalScore">0</span></div>
+    <div class="chip">🔥 רצף: <span id="streak">0</span></div>
+  </div>
+
+  <!-- ===== MENU ===== -->
+  <div id="screen-menu">
+    <div class="card">
+      <div class="card-title">📚 לומדים</div>
+      <button class="menu-btn" onclick="openExplain()">
+        <span class="emoji">🍎</span>
+        <span>מה זה בכלל כפל?<small>רואים בעיניים: קבוצות, שורות וחיבור חוזר</small></span>
+      </button>
+      <button class="menu-btn" onclick="openTable()">
+        <span class="emoji">🔢</span>
+        <span>הלוח המלא<small>כל לוח הכפל — לוחצים על משבצת ורואים מה מסתתר בה</small></span>
+      </button>
+      <button class="menu-btn" onclick="openSing()">
+        <span class="emoji">🎤</span>
+        <span>שרים את הלוח<small>הקראה בקול של כל כפולה, בקצב ועם מנגינה</small></span>
+      </button>
+    </div>
+
+    <div class="card">
+      <div class="card-title">🎮 משחקים</div>
+      <div class="chips" id="tableChips"></div>
+      <div class="hint" id="tablesHint"></div>
+      <button class="menu-btn" onclick="startQuiz()">
+        <span class="emoji">🚀</span>
+        <span>טיסה לכוכב<small>חידון: כל תשובה נכונה מקרבת את החללית לכוכב</small></span>
+      </button>
+      <button class="menu-btn" onclick="startSpeed()">
+        <span class="emoji">⏱️</span>
+        <span>מרוץ הדקה<small>כמה תרגילים פותרים בדקה אחת? <span id="speedBestTxt"></span></small></span>
+      </button>
+      <button class="menu-btn" onclick="startMemory()">
+        <span class="emoji">🧠</span>
+        <span>זיכרון<small>מוצאים זוגות: תרגיל + התשובה שלו</small></span>
+      </button>
+      <button class="menu-btn" onclick="startExam()">
+        <span class="emoji">🎓</span>
+        <span>מבחן לוח הכפל<small>20 תרגילים מכל הלוח וציון בסוף</small></span>
+      </button>
+    </div>
+
+    <div class="card">
+      <div class="card-title">🗺️ הלוח שלי</div>
+      <div class="badges" id="badges"></div>
+      <div class="cov-bar"><div id="covBar"></div></div>
+      <div class="cov-total" id="covTotal"></div>
+      <div class="stat-line hidden" id="examLine"></div>
+      <div class="hint" style="margin-bottom:0">מדליה נדלקת כשיודעים את כל הכפולות של המספר</div>
+      <button class="reset-link" onclick="resetProgress()">איפוס התקדמות</button>
+    </div>
+    <div class="version-tag" id="versionTag"></div>
+    <a class="home-page-link" href="../../../#d3">🏠 לכל התרגולים</a>
+  </div>
+
+  <!-- ===== EXPLAIN ===== -->
+  <div id="screen-explain" class="hidden">
+    <div class="card">
+      <div class="card-title">🍎 מה זה כפל?</div>
+      <div class="stepper-row">
+        <div class="stepper">
+          <div class="ctl"><button onclick="exStep('a',-1)">−</button><span class="val" id="exA">3</span><button onclick="exStep('a',1)">+</button></div>
+          <label>כמה קבוצות</label>
+        </div>
+        <span class="times">×</span>
+        <div class="stepper">
+          <div class="ctl"><button onclick="exStep('b',-1)">−</button><span class="val" id="exB">4</span><button onclick="exStep('b',1)">+</button></div>
+          <label>כמה בכל קבוצה</label>
+        </div>
+      </div>
+      <div class="ex-sentence" id="exSentence"></div>
+      <div id="exGroups"></div>
+      <span class="ex-add ltr" id="exAdd"></span>
+      <span class="ex-eq ltr" id="exEq"></span>
+      <div class="ex-note" id="exNote"></div>
+      <div class="btn-row">
+        <button class="big-btn" onclick="exCount()">👆 סופרים יחד</button>
+        <button class="big-btn secondary" onclick="exSwap()">🔄 הופכים</button>
+      </div>
+      <div class="tools" style="margin:12px 0 0"><button class="mini-btn voice-toggle" onclick="toggleVoice()"></button></div>
+      <div class="voice-note"></div>
+    </div>
+  </div>
+
+  <!-- ===== TABLE ===== -->
+  <div id="screen-table" class="hidden">
+    <div class="card tight">
+      <div class="tools">
+        <button class="mini-btn" id="hideBtn" onclick="toggleHide()"></button>
+        <button class="mini-btn voice-toggle" onclick="toggleVoice()"></button>
+      </div>
+      <div class="mtable" id="mtable"></div>
+      <div class="tbl-panel" id="tblPanel"></div>
+      <div class="legend">
+        <span><b style="background:#eeeaf9"></b>עוד לא תרגלתי</span>
+        <span><b style="background:#ffe9a6"></b>בדרך</span>
+        <span><b style="background:#b9efc4"></b>יודעים!</span>
+      </div>
+      <div class="voice-note"></div>
+    </div>
+  </div>
+
+  <!-- ===== SING ===== -->
+  <div id="screen-sing" class="hidden">
+    <div class="card">
+      <div class="card-title">🎤 איזו כפולה שרים?</div>
+      <div class="chips" id="singChips"></div>
+      <span class="sing-big ltr" id="singBig"></span>
+      <div class="sing-words" id="singWords"></div>
+      <div class="btn-row">
+        <button class="big-btn" onclick="singFull()">🎤 הקראה</button>
+        <button class="big-btn secondary" onclick="singSkip()">🦘 קפיצות</button>
+        <button class="big-btn secondary" style="flex:0 0 58px" onclick="stopSing()">⏹️</button>
+      </div>
+      <div class="sing-list" id="singList"></div>
+      <div class="tools" style="margin:12px 0 0"><button class="mini-btn voice-toggle" onclick="toggleVoice()"></button></div>
+      <div class="voice-note"></div>
+    </div>
+  </div>
+
+  <!-- ===== QUIZ ===== -->
+  <div id="screen-quiz" class="hidden">
+    <div class="track">
+      <span class="side">🌍</span>
+      <div class="trail"><div class="trail-fill" id="trailFill"></div><span class="climber" id="climber">🚀</span></div>
+      <span class="side">🪐</span>
+    </div>
+    <div class="card">
+      <div class="q-count" id="quizCount"></div>
+      <div class="question"><span class="ltr" id="quizQ"></span></div>
+      <div class="answers" id="quizAnswers"></div>
+      <div class="feedback" id="quizFeedback"></div>
+      <button class="big-btn hidden" id="quizNext" onclick="nextQuizQ()">לתרגיל הבא ⬅️</button>
+    </div>
+  </div>
+
+  <!-- ===== SPEED ===== -->
+  <div id="screen-speed" class="hidden">
+    <div class="card">
+      <div class="sp-stats"><span>⏱️ <span id="spSecs">60</span></span><span>✅ <span id="spCount">0</span></span></div>
+      <div class="timerbar"><div id="spBar"></div></div>
+      <div class="pad-q"><span id="spQ"></span> <span class="pad-in" id="spIn">&nbsp;</span></div>
+      <div class="keypad" id="spPad"></div>
+    </div>
+  </div>
+
+  <!-- ===== MEMORY ===== -->
+  <div id="screen-memory" class="hidden">
+    <div class="card">
+      <div class="q-count">מצאו את הזוגות: תרגיל + תשובה</div>
+      <div class="memory-grid" id="memGrid"></div>
+    </div>
+  </div>
+
+  <!-- ===== EXAM ===== -->
+  <div id="screen-exam" class="hidden">
+    <div class="card">
+      <div class="cov-bar" style="margin-bottom:10px"><div id="exBar"></div></div>
+      <div class="q-count" id="exCount"></div>
+      <div class="pad-q"><span id="exQ"></span> <span class="pad-in" id="exIn">&nbsp;</span></div>
+      <div class="keypad" id="exPad"></div>
+      <div class="hint" style="margin:12px 0 0">🎓 במבחן אין רמזים — התשובות מתגלות בסוף</div>
+    </div>
+  </div>
+
+  <!-- ===== RESULT ===== -->
+  <div id="screen-result" class="hidden">
+    <div class="card result-card">
+      <span class="big-emoji" id="resEmoji"></span>
+      <div class="stars" id="resStars"></div>
+      <div class="grade hidden" id="resGrade"></div>
+      <h2 id="resTitle"></h2>
+      <p id="resText"></p>
+      <div id="resExtra"></div>
+      <button class="big-btn" id="resAgain"></button>
+      <button class="big-btn secondary" onclick="goHome()">🛸 חזרה לתפריט</button>
+    </div>
+  </div>
+</div>
+
+<div class="party-backdrop hidden" id="partyBackdrop"></div>
+<div class="party-overlay hidden" id="partyOverlay">
+  <div class="party-card">
+    <span class="big-emoji">👩‍🚀</span>
+    <h2>כבשתם את כוכב הכפל!</h2>
+    <p>כל לוח הכפל ירוק — אתם יודעים את כולו בעל פה. עכשיו רק נשאר להוכיח את זה במבחן!</p>
+    <button class="big-btn" onclick="closeParty(); startExam();">🎓 למבחן לוח הכפל!</button>
+    <button class="big-btn secondary" onclick="closeParty()">אחר כך</button>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ================= BASICS ================= */
+const VERSION = "גרסה 1 · עודכן 16.12.2026";
+const STORE_KEY = "multGameProgress";
+const ALL = [1,2,3,4,5,6,7,8,9,10];
+const NOTES = [262, 294, 330, 392, 440, 523, 587, 659, 784, 880];
+const $ = id => document.getElementById(id);
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+function shuffle(arr) { const a = [...arr]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+
+const store = (() => { try { return JSON.parse(localStorage.getItem(STORE_KEY) || "{}"); } catch (e) { return {}; } })();
+store.facts = store.facts || {}; store.score = store.score || 0; store.tables = store.tables || [];
+if (store.voice === undefined) store.voice = true;
+function saveStore() { try { localStorage.setItem(STORE_KEY, JSON.stringify(store)); } catch (e) {} }
+
+let totalScore = store.score, streak = 0, currentScreen = "menu";
+const screens = ["menu","explain","table","sing","quiz","speed","memory","exam","result"];
+function show(name) {
+  currentScreen = name;
+  screens.forEach(s => $("screen-" + s).classList.toggle("hidden", s !== name));
+  $("homeBtn").classList.toggle("hidden", name === "menu");
+  document.body.classList.toggle("playing", name !== "menu");
+  window.scrollTo({ top: 0 });
+}
+function stopEverything() {
+  exTok++; singTok++; hush();
+  if (spTimer) { clearInterval(spTimer); spTimer = null; }
+}
+function goHome() { stopEverything(); renderProgress(); show("menu"); maybeCelebrate(); }
+function addScore(n) { totalScore += n; $("totalScore").textContent = totalScore; store.score = totalScore; saveStore(); }
+function setStreak(ok) { streak = ok ? streak + 1 : 0; $("streak").textContent = streak; }
+
+/* ================= HEBREW NUMBERS + VOICE ================= */
+const UNITS = ["", "אחת", "שתיים", "שלוש", "ארבע", "חמש", "שש", "שבע", "שמונה", "תשע"];
+const TEENS = ["עשר", "אחת עשרה", "שתים עשרה", "שלוש עשרה", "ארבע עשרה", "חמש עשרה", "שש עשרה", "שבע עשרה", "שמונה עשרה", "תשע עשרה"];
+const TENS = ["", "", "עשרים", "שלושים", "ארבעים", "חמישים", "שישים", "שבעים", "שמונים", "תשעים"];
+function heb(n) {
+  if (n === 100) return "מאה";
+  if (n < 10) return UNITS[n];
+  if (n < 20) return TEENS[n - 10];
+  const t = Math.floor(n / 10), u = n % 10;
+  return u ? TENS[t] + " ו" + UNITS[u] : TENS[t];
+}
+const sentence = (a, b) => `${heb(a)} כפול ${heb(b)} שווה ${heb(a * b)}`;
+
+let heVoice = null, voicesKnown = false;
+function loadVoices() {
+  try {
+    const vs = speechSynthesis.getVoices();
+    if (vs.length) { voicesKnown = true; heVoice = vs.find(v => /^(he|iw)/i.test(v.lang)) || null; }
+  } catch (e) {}
+  updateVoiceUi();
+}
+const hasSpeech = "speechSynthesis" in window;
+const noHebrewVoice = () => !hasSpeech || (voicesKnown && !heVoice);
+const canSpeak = () => store.voice && !noHebrewVoice();
+function updateVoiceUi() {
+  document.querySelectorAll(".voice-toggle").forEach(b => b.textContent = store.voice ? "🔊 הקראה בקול: פועלת" : "🔇 הקראה בקול: כבויה");
+  document.querySelectorAll(".voice-note").forEach(n => n.textContent = noHebrewVoice()
+    ? "במכשיר הזה לא מותקן קול בעברית — אז קוראים יחד בקול רם! 🗣️" : "");
+}
+function toggleVoice() { store.voice = !store.voice; saveStore(); if (!store.voice) hush(); updateVoiceUi(); }
+function hush() { try { if (hasSpeech) speechSynthesis.cancel(); } catch (e) {} }
+function say(text, rate) {
+  return new Promise(res => {
+    const words = text.split(" ").length;
+    let done = false, t;
+    const fin = () => { if (!done) { done = true; clearTimeout(t); res(); } };
+    if (!canSpeak()) { t = setTimeout(fin, 380 + words * 170); return; }
+    t = setTimeout(fin, 900 + words * 520);
+    try {
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = "he-IL"; u.rate = rate || 0.9;
+      if (heVoice) u.voice = heVoice;
+      u.onend = fin; u.onerror = fin;
+      speechSynthesis.speak(u);
+    } catch (e) { fin(); }
+  });
+}
+
+let audioCtx;
+function beep(freq, dur = .15, type = "sine", gain = .15) {
+  try {
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = type; o.frequency.value = freq;
+    g.gain.value = gain; g.gain.exponentialRampToValueAtTime(.001, audioCtx.currentTime + dur);
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(); o.stop(audioCtx.currentTime + dur);
+  } catch (e) {}
+}
+const sndGood = () => { beep(660, .1); setTimeout(() => beep(880, .15), 90); };
+const sndBad = () => beep(180, .28, "sawtooth", .08);
+const sndWin = () => [523,659,784,1047].forEach((f,i) => setTimeout(() => beep(f,.2), i*160));
+
+function confetti(n = 30) {
+  const emojis = ["🚀","⭐","🪐","🌟","✨","👩‍🚀","🛸","✖️"];
+  for (let i = 0; i < n; i++) {
+    const el = document.createElement("div");
+    el.className = "confetti";
+    el.textContent = emojis[Math.floor(Math.random()*emojis.length)];
+    el.style.left = Math.random()*100 + "vw";
+    el.style.fontSize = (20 + Math.random()*16) + "px";
+    el.style.animationDuration = (2.5 + Math.random()*2.5) + "s";
+    el.style.animationDelay = Math.random()*0.6 + "s";
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 6500);
+  }
+}
+let toastT;
+function toast(msg) {
+  const el = $("toast"); el.textContent = msg; el.classList.add("on");
+  clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove("on"), 2800);
+}
+function dotsHtml(a, b, max = 200) {
+  const size = Math.max(5, Math.min(20, Math.floor(max / Math.max(a, b)) - 3));
+  return `<div class="dots" style="grid-template-columns:repeat(${b},${size}px);gap:3px">${"<i></i>".repeat(a * b)}</div>`;
+}
+
+/* ================= MASTERY ================= */
+const fkey = (a, b) => a + "x" + b;
+const lvl = f => store.facts[fkey(f[0], f[1])] || 0;
+const rowDone = a => ALL.every(b => (store.facts[fkey(a, b)] || 0) >= 2);
+const doneCount = () => ALL.reduce((n, a) => n + ALL.filter(b => (store.facts[fkey(a, b)] || 0) >= 2).length, 0);
+function mark(a, b, ok) {
+  const rows = a === b ? [a] : [a, b];
+  const before = rows.map(rowDone), allBefore = doneCount() === 100;
+  (a === b ? [fkey(a, b)] : [fkey(a, b), fkey(b, a)]).forEach(k => {
+    store.facts[k] = Math.max(0, Math.min(3, (store.facts[k] || 0) + (ok ? 1 : -1)));
+  });
+  rows.forEach((r, i) => { if (!before[i] && rowDone(r)) { toast(`🏅 יודעים את כל הכפולות של ${r}!`); confetti(18); } });
+  if (!allBefore && doneCount() === 100 && !store.celebrated) { store.celebrated = true; store.pendingParty = true; }
+  saveStore(); renderProgress();
+}
+function renderProgress() {
+  const done = doneCount();
+  $("badges").innerHTML = ALL.map(a => `<span class="bdg${rowDone(a) ? " on" : ""}">${rowDone(a) ? "🏅" : "×"}${a}</span>`).join("");
+  $("covBar").style.width = done + "%";
+  $("covTotal").textContent = done === 100 ? "🏆 כל לוח הכפל בראש!" : `יודעים ${done} מתוך 100 תרגילים`;
+  store.summary = { done, total: 100 };
+  saveStore();
+  const hasExam = store.examBest != null;
+  $("examLine").classList.toggle("hidden", !hasExam);
+  if (hasExam) $("examLine").textContent = "🎓 ציון במבחן לוח הכפל: " + (store.examLast != null ? store.examLast : store.examBest) +
+    (store.examCount > 1 ? " · שיא: " + store.examBest + " · " + store.examCount + " ניסיונות" : "");
+  $("speedBestTxt").textContent = store.speedBest ? "השיא שלך: " + store.speedBest : "";
+  $("versionTag").textContent = VERSION;
+  renderTableChips();
+}
+function resetProgress() {
+  if (!confirm("לאפס את כל ההתקדמות והניקוד?")) return;
+  ["facts","celebrated","pendingParty","examBest","examLast","examCount","examDate","examHistory","speedBest"].forEach(k => delete store[k]);
+  store.facts = {}; store.score = 0; totalScore = 0; streak = 0;
+  $("totalScore").textContent = 0; $("streak").textContent = 0;
+  saveStore(); renderProgress();
+}
+function maybeCelebrate() {
+  if (!store.pendingParty) return;
+  store.pendingParty = false; saveStore();
+  setTimeout(() => {
+    $("partyBackdrop").classList.remove("hidden"); $("partyOverlay").classList.remove("hidden");
+    for (let w = 0; w < 4; w++) setTimeout(() => confetti(34), w * 900);
+    sndWin();
+  }, 700);
+}
+function closeParty() {
+  $("partyOverlay").classList.add("hidden"); $("partyBackdrop").classList.add("hidden");
+  document.querySelectorAll(".confetti").forEach(el => el.remove());
+}
+
+/* ================= TABLE PICKER ================= */
+function renderTableChips() {
+  const sel = store.tables;
+  $("tableChips").innerHTML = ALL.map(a => `<button class="chipb${sel.includes(a) ? " on" : ""}" onclick="toggleTable(${a})">${a}</button>`).join("") +
+    `<button class="chipb${sel.length ? "" : " on"}" onclick="toggleTable(0)">הכול</button>`;
+  $("tablesHint").textContent = sel.length ? "מתרגלים את הכפולות של: " + [...sel].sort((x, y) => x - y).join(", ") : "מתרגלים את כל הלוח. אפשר לבחור כפולות מסוימות";
+}
+function toggleTable(a) {
+  if (a === 0) store.tables = [];
+  else store.tables = store.tables.includes(a) ? store.tables.filter(x => x !== a) : store.tables.concat([a]);
+  if (store.tables.length === 10) store.tables = [];
+  saveStore(); renderTableChips();
+}
+function pool() {
+  const t = store.tables.length ? store.tables : ALL, out = [];
+  t.forEach(a => ALL.forEach(b => out.push([a, b])));
+  return out;
+}
+function pickFacts(n) {
+  const p = shuffle(pool()).sort((x, y) => lvl(x) - lvl(y));
+  const out = p.slice(0, n);
+  while (out.length < n) out.push(p[Math.floor(Math.random() * p.length)]);
+  return shuffle(out);
+}
+function weightedFact(prev) {
+  const p = pool().filter(f => !prev || f[0] !== prev[0] || f[1] !== prev[1]);
+  const w = p.map(f => 4 - Math.min(3, lvl(f)));
+  let r = Math.random() * w.reduce((s, x) => s + x, 0);
+  for (let i = 0; i < p.length; i++) { r -= w[i]; if (r <= 0) return p[i]; }
+  return p[p.length - 1];
+}
+
+/* ================= EXPLAIN ================= */
+let exA = 3, exB = 4, exEmoji = "🍎", exTok = 0;
+function openExplain() {
+  exEmoji = shuffle(["🍎","⭐","🍪","🐞","🎈","🍓","🐠","🌸"])[0];
+  exTok++; renderExplain(); updateVoiceUi(); show("explain");
+}
+function renderExplain(note) {
+  $("exA").textContent = exA; $("exB").textContent = exB;
+  $("exSentence").textContent = (exA === 1 ? "קבוצה אחת" : exA + " קבוצות") + " של " + exB;
+  const size = Math.max(12, Math.min(30, Math.floor(215 / exB)));
+  $("exGroups").innerHTML = Array.from({ length: exA }, (_, i) =>
+    `<div class="grp" id="grp${i}"><span class="grp-items" style="font-size:${size}px">${exEmoji.repeat(exB)}</span><span class="grp-sum" id="grpSum${i}"></span></div>`).join("");
+  $("exAdd").textContent = exA === 1 ? `${exB} = ${exB}` : Array(exA).fill(exB).join(" + ") + " = " + exA * exB;
+  $("exEq").textContent = `${exA} × ${exB} = ${exA * exB}`;
+  $("exNote").textContent = note || "";
+}
+function exStep(which, d) {
+  exTok++; hush();
+  if (which === "a") exA = Math.max(1, Math.min(10, exA + d)); else exB = Math.max(1, Math.min(10, exB + d));
+  renderExplain();
+}
+function exSwap() {
+  exTok++; hush();
+  [exA, exB] = [exB, exA];
+  renderExplain(`הפכנו את הסדר — והתוצאה נשארה ${exA * exB}! בכפל הסדר לא משנה.`);
+}
+async function exCount() {
+  const tok = ++exTok; hush(); renderExplain();
+  for (let i = 0; i < exA; i++) {
+    if (tok !== exTok) return;
+    $("grp" + i).classList.add("lit");
+    const tot = (i + 1) * exB;
+    $("grpSum" + i).textContent = tot;
+    beep(NOTES[i], .25, "triangle", .1);
+    await say(heb(tot), 1);
+    await sleep(140);
+  }
+  if (tok !== exTok) return;
+  $("exNote").textContent = `ספרנו ${exA === 1 ? "קבוצה אחת" : exA + " קבוצות"} של ${exB} — והגענו ל-${exA * exB}!`;
+  await say(sentence(exA, exB));
+}
+
+/* ================= FULL TABLE ================= */
+let tblSel = null, tblHide = false, tblRevealed = {};
+function openTable() { tblSel = null; tblRevealed = {}; renderTable(); renderTblPanel(); updateVoiceUi(); show("table"); }
+function renderTable() {
+  $("hideBtn").textContent = tblHide ? "👀 להציג תשובות" : "🙈 להסתיר תשובות";
+  let h = `<div class="mt-h">×</div>` + ALL.map(b => `<div class="mt-h${tblSel && tblSel[1] === b ? " on" : ""}">${b}</div>`).join("");
+  ALL.forEach(a => {
+    h += `<div class="mt-h${tblSel && tblSel[0] === a ? " on" : ""}">${a}</div>`;
+    ALL.forEach(b => {
+      const l = Math.min(2, store.facts[fkey(a, b)] || 0);
+      const sel = tblSel && tblSel[0] === a && tblSel[1] === b;
+      const rc = tblSel && (tblSel[0] === a || tblSel[1] === b);
+      const hidden = tblHide && !tblRevealed[fkey(a, b)];
+      h += `<button class="mt-c l${l}${sel ? " sel" : rc ? " rc" : ""}" onclick="tapCell(${a},${b})">${hidden ? "?" : a * b}</button>`;
+    });
+  });
+  $("mtable").innerHTML = h;
+}
+function renderTblPanel() {
+  if (!tblSel) { $("tblPanel").innerHTML = `<div class="tp-txt">👆 לחצו על משבצת בלוח</div>`; return; }
+  const [a, b] = tblSel;
+  $("tblPanel").innerHTML = `<span class="tp-eq ltr">${a} × ${b} = ${a * b}</span>${dotsHtml(a, b, 190)}
+    <div class="tp-txt">${a === 1 ? "שורה אחת" : a + " שורות"} של ${b}</div>`;
+}
+function tapCell(a, b) {
+  tblSel = [a, b]; tblRevealed[fkey(a, b)] = true;
+  renderTable(); renderTblPanel();
+  hush(); beep(NOTES[(a + b) % 10], .12, "triangle", .08);
+  say(sentence(a, b));
+}
+function toggleHide() { tblHide = !tblHide; tblRevealed = {}; renderTable(); }
+
+/* ================= SING ================= */
+let singN = 2, singTok = 0;
+function openSing() { singTok++; renderSing(); updateVoiceUi(); show("sing"); }
+function renderSing() {
+  $("singChips").innerHTML = ALL.map(a => `<button class="chipb${a === singN ? " on" : ""}" onclick="pickSing(${a})">${a}</button>`).join("");
+  $("singList").innerHTML = ALL.map(i => `<div class="sing-line" id="sl${i}">${singN} × ${i} = ${singN * i}</div>`).join("");
+  $("singBig").textContent = `× ${singN}`;
+  $("singWords").textContent = "הכפולות של " + heb(singN);
+}
+function pickSing(a) { singTok++; hush(); singN = a; renderSing(); }
+function stopSing() { singTok++; hush(); renderSing(); }
+function lightLine(i) {
+  ALL.forEach(j => { const el = $("sl" + j); el.classList.toggle("lit", j === i); if (j < i) el.classList.add("done"); });
+}
+async function runSing(lineFn) {
+  const tok = ++singTok; hush(); renderSing();
+  await sleep(150);
+  for (let i = 1; i <= 10; i++) {
+    if (tok !== singTok) return;
+    lightLine(i);
+    beep(NOTES[i - 1], .3, "triangle", .1);
+    await lineFn(i);
+    await sleep(130);
+  }
+  if (tok !== singTok) return;
+  lightLine(11);
+  $("singWords").textContent = "🎉 כל הכבוד! עכשיו נסו לבד בלי להסתכל";
+  confetti(14); sndWin();
+}
+function singFull() {
+  const n = singN;
+  runSing(i => {
+    $("singBig").textContent = `${n} × ${i} = ${n * i}`;
+    $("singWords").textContent = sentence(n, i);
+    return say(sentence(n, i));
+  });
+}
+function singSkip() {
+  const n = singN;
+  runSing(i => {
+    $("singBig").textContent = n * i;
+    $("singWords").textContent = heb(n * i);
+    return say(heb(n * i), 1.05);
+  });
+}
+
+/* ================= RESULT ================= */
+function showResult({ emoji, stars, grade, title, text, extra, againFn, againLabel, party }) {
+  $("resEmoji").textContent = emoji;
+  $("resStars").textContent = stars || "";
+  $("resGrade").classList.toggle("hidden", grade == null);
+  $("resGrade").textContent = grade != null ? grade : "";
+  $("resTitle").textContent = title;
+  $("resText").textContent = text;
+  $("resExtra").innerHTML = extra || "";
+  $("resAgain").textContent = againLabel;
+  $("resAgain").onclick = againFn;
+  show("result");
+  if (party) { confetti(party); sndWin(); }
+  maybeCelebrate();
+}
+function ratioResult(correct, total, title, againFn, againLabel) {
+  const r = correct / total;
+  showResult({
+    emoji: r >= .9 ? "🏆" : r >= .6 ? "🎉" : "💪",
+    stars: r >= .9 ? "⭐⭐⭐" : r >= .6 ? "⭐⭐" : "⭐",
+    title,
+    text: r >= .9 ? `וואו! ${correct} מתוך ${total} — ממש אלופים!` : r >= .6 ? `יפה מאוד! ${correct} מתוך ${total}. עוד סיבוב וזה יושב בראש!` : `${correct} מתוך ${total} — התחלה טובה! שווה לחזור ל"שרים את הלוח" ולנסות שוב.`,
+    againFn, againLabel, party: r >= .9 ? 40 : r >= .6 ? 20 : 0,
+  });
+}
+
+/* ================= QUIZ ================= */
+let quizQs = [], quizIdx = 0, quizCorrect = 0;
+function makeQuizQ(f) {
+  const [a, b] = f, c = a * b;
+  const missing = Math.random() < .3 && a > 1;
+  let answer, cand, text;
+  if (missing) {
+    answer = b; text = `${a} × ? = ${c}`;
+    cand = [b + 1, b - 1, b + 2, b - 2, ...shuffle(ALL)];
+  } else {
+    answer = c; text = `${a} × ${b} = ?`;
+    cand = shuffle([a * (b + 1), a * (b - 1), (a + 1) * b, (a - 1) * b, c + 1, c - 1, c + 2, c + 10, c - 10]).concat(shuffle(ALL.map(x => x * 3)));
+  }
+  const opts = [answer];
+  cand.forEach(x => { if (opts.length < 4 && x > 0 && x <= 100 && !opts.includes(x)) opts.push(x); });
+  return { f, text, answer, opts: shuffle(opts) };
+}
+function setTrail(pct) { $("trailFill").style.width = (pct * 100) + "%"; $("climber").style.right = (pct * 100) + "%"; }
+function startQuiz() { quizQs = pickFacts(10).map(makeQuizQ); quizIdx = 0; quizCorrect = 0; show("quiz"); renderQuizQ(); }
+function renderQuizQ() {
+  const q = quizQs[quizIdx];
+  $("quizCount").textContent = `תרגיל ${quizIdx + 1} מתוך ${quizQs.length}`;
+  $("quizQ").textContent = q.text;
+  $("quizFeedback").innerHTML = "";
+  $("quizNext").classList.add("hidden");
+  $("quizAnswers").innerHTML = "";
+  q.opts.forEach(opt => {
+    const btn = document.createElement("button");
+    btn.className = "ans"; btn.textContent = opt;
+    btn.onclick = () => answerQuiz(btn, opt);
+    $("quizAnswers").appendChild(btn);
+  });
+  setTrail(quizIdx / quizQs.length);
+}
+function answerQuiz(btn, opt) {
+  const q = quizQs[quizIdx], [a, b] = q.f, ok = opt === q.answer;
+  [...$("quizAnswers").children].forEach(x => { x.disabled = true; if (Number(x.textContent) === q.answer) x.classList.add("correct"); });
+  const eq = `<span class="ltr">${a} × ${b} = ${a * b}</span>`;
+  if (ok) {
+    quizCorrect++; addScore(10 + Math.min(streak, 5) * 2); setStreak(true); sndGood();
+    $("quizFeedback").innerHTML = `✅ נכון! ${eq}`;
+  } else {
+    btn.classList.add("wrong"); setStreak(false); sndBad();
+    $("quizFeedback").innerHTML = `❌ כמעט! ${eq}<span class="fact">${a === 1 ? "שורה אחת" : a + " שורות"} של ${b}:</span>${dotsHtml(a, b, 170)}`;
+  }
+  mark(a, b, ok);
+  $("quizNext").classList.remove("hidden");
+}
+function nextQuizQ() {
+  quizIdx++;
+  if (quizIdx < quizQs.length) { renderQuizQ(); return; }
+  setTrail(1);
+  ratioResult(quizCorrect, quizQs.length, quizCorrect === quizQs.length ? "נחתתם על הכוכב!" : "הטיסה הסתיימה!", startQuiz, "🚀 לטוס שוב");
+}
+
+/* ================= KEYPAD ================= */
+function buildPad(id, lastLabel, handler) {
+  const keys = ["1","2","3","4","5","6","7","8","9","back","0","act"];
+  $(id).innerHTML = keys.map(k => `<button data-k="${k}"${k === "act" || k === "back" ? ' class="act"' : ""}>${k === "back" ? "⌫" : k === "act" ? lastLabel : k}</button>`).join("");
+  $(id).querySelectorAll("button").forEach(btn => btn.onclick = () => handler(btn.dataset.k));
+}
+document.addEventListener("keydown", e => {
+  const h = currentScreen === "speed" ? speedKey : currentScreen === "exam" ? examKey : null;
+  if (!h) return;
+  if (/^[0-9]$/.test(e.key)) h(e.key);
+  else if (e.key === "Backspace") h("back");
+  else if (e.key === "Enter") h("act");
+});
+
+/* ================= SPEED ================= */
+let spFact = null, spInput = "", spCount = 0, spLeft = 0, spTimer = null, spLock = false;
+function startSpeed() {
+  spCount = 0; spLeft = 600; spLock = false; spFact = null;
+  buildPad("spPad", "⏭️", speedKey);
+  $("spCount").textContent = 0;
+  show("speed"); nextSpeed();
+  if (spTimer) clearInterval(spTimer);
+  spTimer = setInterval(() => {
+    spLeft--;
+    $("spBar").style.width = (spLeft / 6) + "%";
+    $("spSecs").textContent = Math.ceil(spLeft / 10);
+    if (spLeft <= 0) endSpeed();
+  }, 100);
+}
+function nextSpeed() {
+  spFact = weightedFact(spFact); spInput = "";
+  $("spQ").textContent = `${spFact[0]} × ${spFact[1]} =`;
+  $("spIn").className = "pad-in"; $("spIn").innerHTML = "&nbsp;";
+}
+function speedKey(k) {
+  if (spLock || currentScreen !== "speed") return;
+  if (k === "act") { setStreak(false); nextSpeed(); return; }
+  if (k === "back") spInput = spInput.slice(0, -1); else spInput += k;
+  $("spIn").innerHTML = spInput || "&nbsp;";
+  const [a, b] = spFact, c = String(a * b);
+  if (spInput.length < c.length) return;
+  spLock = true;
+  if (spInput === c) {
+    spCount++; $("spCount").textContent = spCount; addScore(5); setStreak(true); beep(880, .08);
+    $("spIn").classList.add("ok"); mark(a, b, true);
+    setTimeout(() => { spLock = false; if (currentScreen === "speed") nextSpeed(); }, 160);
+  } else {
+    setStreak(false); sndBad(); mark(a, b, false);
+    $("spIn").classList.add("bad"); $("spIn").textContent = c;
+    setTimeout(() => { spLock = false; if (currentScreen === "speed") nextSpeed(); }, 900);
+  }
+}
+function endSpeed() {
+  clearInterval(spTimer); spTimer = null;
+  const record = spCount > (store.speedBest || 0);
+  if (record) { store.speedBest = spCount; saveStore(); }
+  showResult({
+    emoji: record && spCount > 0 ? "🏆" : "⏱️", stars: spCount >= 20 ? "⭐⭐⭐" : spCount >= 10 ? "⭐⭐" : "⭐",
+    title: record && spCount > 0 ? "שיא חדש!" : "נגמר הזמן!",
+    text: `פתרתם ${spCount} תרגילים בדקה אחת.` + (record ? "" : ` השיא שלכם: ${store.speedBest || 0}.`),
+    againFn: startSpeed, againLabel: "⏱️ עוד מרוץ", party: record && spCount > 0 ? 30 : 0,
+  });
+  renderProgress();
+}
+
+/* ================= MEMORY ================= */
+let memFirst = null, memLock = false, memMatched = 0, memTotal = 0;
+function startMemory() {
+  const seen = new Set(), facts = [];
+  pickFacts(40).forEach(f => { const c = f[0] * f[1]; if (facts.length < 6 && !seen.has(c)) { seen.add(c); facts.push(f); } });
+  memFirst = null; memLock = false; memMatched = 0; memTotal = facts.length;
+  const cards = shuffle(facts.flatMap(f => [
+    { v: f[0] * f[1], a: f[0], b: f[1], text: `${f[0]} × ${f[1]}`, kind: "q" },
+    { v: f[0] * f[1], a: f[0], b: f[1], text: String(f[0] * f[1]), kind: "r" },
+  ]));
+  $("memGrid").innerHTML = "";
+  cards.forEach(c => {
+    const el = document.createElement("button");
+    el.className = "mem-card " + c.kind;
+    el.innerHTML = `<div class="mem-inner"><div class="mem-face mem-back">${c.kind === "q" ? "✖️" : "⭐"}</div><div class="mem-face mem-front">${c.text}</div></div>`;
+    el.onclick = () => flipMem(el, c);
+    $("memGrid").appendChild(el);
+  });
+  show("memory");
+}
+function flipMem(el, c) {
+  if (memLock || el.classList.contains("flipped")) return;
+  el.classList.add("flipped"); beep(500, .07, "sine", .07);
+  if (!memFirst) { memFirst = { el, c }; return; }
+  const first = memFirst; memFirst = null;
+  if (first.c.v === c.v && first.c.kind !== c.kind) {
+    first.el.classList.add("matched"); el.classList.add("matched");
+    memMatched++; addScore(15); setStreak(true); sndGood(); mark(c.a, c.b, true);
+    if (memMatched === memTotal) setTimeout(() => ratioResult(memTotal, memTotal, "זיכרון של אסטרונאוטים!", startMemory, "🧠 לשחק שוב"), 600);
+  } else {
+    memLock = true; setStreak(false);
+    setTimeout(() => { first.el.classList.remove("flipped"); el.classList.remove("flipped"); memLock = false; }, 950);
+  }
+}
+
+/* ================= EXAM ================= */
+let exFacts = [], exIdx = 0, exAns = [], exInput = "";
+function startExam() {
+  const all = [];
+  ALL.forEach(a => ALL.forEach(b => { if (a > 1 && b > 1) all.push([a, b]); }));
+  exFacts = shuffle(all).slice(0, 20); exIdx = 0; exAns = [];
+  buildPad("exPad", "✔", examKey);
+  show("exam"); renderExamQ();
+}
+function renderExamQ() {
+  exInput = "";
+  $("exCount").textContent = `תרגיל ${exIdx + 1} מתוך ${exFacts.length}`;
+  $("exBar").style.width = (exIdx / exFacts.length * 100) + "%";
+  $("exQ").textContent = `${exFacts[exIdx][0]} × ${exFacts[exIdx][1]} =`;
+  $("exIn").innerHTML = "&nbsp;";
+}
+function examKey(k) {
+  if (currentScreen !== "exam") return;
+  if (k === "back") exInput = exInput.slice(0, -1);
+  else if (k === "act") {
+    if (!exInput) return;
+    exAns.push(Number(exInput)); beep(520, .07, "sine", .07);
+    exIdx++;
+    if (exIdx < exFacts.length) renderExamQ(); else finishExam();
+    return;
+  } else if (exInput.length < 3) exInput += k;
+  $("exIn").innerHTML = exInput || "&nbsp;";
+}
+function finishExam() {
+  const wrong = [];
+  exFacts.forEach(([a, b], i) => { const ok = exAns[i] === a * b; mark(a, b, ok); if (!ok) wrong.push([a, b, exAns[i]]); });
+  const grade = Math.round((exFacts.length - wrong.length) / exFacts.length * 100);
+  store.examBest = Math.max(store.examBest || 0, grade);
+  store.examLast = grade;
+  store.examCount = (store.examCount || 0) + 1;
+  store.examDate = new Date().toISOString();
+  store.examHistory = (store.examHistory || []).concat([{ grade, date: store.examDate }]).slice(-20);
+  saveStore(); renderProgress();
+  showResult({
+    emoji: grade >= 90 ? "🏆" : grade >= 75 ? "🎉" : grade >= 55 ? "💪" : "📚", grade,
+    title: grade >= 90 ? "מצוין! שולטים בלוח הכפל!" : grade >= 75 ? "יפה מאוד!" : grade >= 55 ? "בדרך הנכונה!" : "עוד קצת תרגול וזה שם!",
+    text: `פתרתם נכון ${exFacts.length - wrong.length} מתוך ${exFacts.length} תרגילים.` + (wrong.length ? " אלה התרגילים שכדאי לחזור עליהם:" : " בלי אף טעות!"),
+    extra: wrong.map(([a, b, mine]) => `<div class="ex-miss"><span class="ltr">${a} × ${b} = <b>${a * b}</b></span> &nbsp; (ענית <s>${mine}</s>)</div>`).join(""),
+    againFn: startExam, againLabel: "🎓 מבחן נוסף", party: grade >= 85 ? 45 : grade >= 55 ? 15 : 0,
+  });
+}
+
+/* ================= INIT ================= */
+for (let i = 0; i < 26; i++) {
+  const s = document.createElement("div");
+  s.className = "star"; s.textContent = "✦";
+  s.style.left = Math.random() * 100 + "vw"; s.style.top = Math.random() * 100 + "vh";
+  s.style.fontSize = (6 + Math.random() * 10) + "px"; s.style.animationDelay = Math.random() * 3 + "s";
+  document.body.appendChild(s);
+}
+if (hasSpeech) { loadVoices(); try { speechSynthesis.onvoiceschanged = loadVoices; } catch (e) {} }
+$("totalScore").textContent = totalScore;
+renderProgress(); updateVoiceUi();
+</script>
+</body>
+</html>
