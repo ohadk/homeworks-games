@@ -1,0 +1,796 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🌈 אלופי האנגלית — מבחן אוצר מילים Unit 2</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  button { font-family: inherit; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+  body {
+    font-family: "Rubik", "Arial Hebrew", "Segoe UI", Arial, sans-serif;
+    background: linear-gradient(180deg, #8fd3f4 0%, #4fb3e8 45%, #2c7fc9 100%);
+    min-height: 100vh; color: #123a5c; overflow-x: hidden;
+  }
+  .ltr { direction: ltr; unicode-bidi: isolate; display: inline-block; }
+  .container { position: relative; z-index: 1; max-width: 680px; margin: 0 auto; padding: 20px 16px 120px; }
+  header { text-align: center; margin-bottom: 16px; }
+  header h1 { color: #fff; font-size: clamp(28px, 7vw, 42px); text-shadow: 0 3px 0 rgba(10,60,110,.35); }
+  header p { color: #fff; font-size: 16px; margin-top: 6px; font-weight: 600; line-height: 1.5; }
+  body.playing header { display: none; }
+  body.playing .scorebar { margin-top: 40px; }
+
+  .scorebar { display: flex; justify-content: center; gap: 10px; margin: 12px 0 18px; flex-wrap: wrap; }
+  .chip { background: #fbfdff; border-radius: 999px; padding: 8px 16px; font-weight: 700; font-size: 16px;
+    box-shadow: 0 3px 0 rgba(10,60,110,.25); display: flex; align-items: center; gap: 6px; }
+  .card { background: #fbfdff; border-radius: 22px; padding: 20px; box-shadow: 0 8px 0 rgba(10,60,110,.25);
+    margin-bottom: 16px; animation: pop .25s ease; }
+  @keyframes pop { from { transform: scale(.96); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  .card-title { font-weight: 800; font-size: 18px; margin-bottom: 12px; text-align: center; }
+
+  .menu-btn { display: flex; align-items: center; gap: 14px; width: 100%; text-align: right;
+    background: #fff; border: 3px solid transparent; border-radius: 18px; padding: 14px 16px; margin-bottom: 10px;
+    font-size: 18px; font-weight: 700; color: #123a5c; cursor: pointer;
+    box-shadow: 0 5px 0 rgba(10,60,110,.18); transition: transform .12s, border-color .12s; }
+  .menu-btn:last-child { margin-bottom: 0; }
+  .menu-btn:hover { transform: translateY(-2px); border-color: #ffc93c; }
+  .menu-btn:active { transform: translateY(2px); box-shadow: 0 2px 0 rgba(10,60,110,.18); }
+  .menu-btn .emoji { font-size: 32px; }
+  .menu-btn small { display: block; font-weight: 400; color: #54738f; font-size: 14px; margin-top: 2px; }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 7px; justify-content: center; }
+  .chipb { height: 40px; padding: 0 13px; border-radius: 12px; border: 2px solid #cfe3f3; background: #fff;
+    font-size: 15px; font-weight: 800; color: #123a5c; cursor: pointer; }
+  .chipb.on { background: #1f7fd1; border-color: #1f7fd1; color: #fff; }
+  .hint { text-align: center; color: #54738f; font-size: 14px; margin: 8px 0 12px; line-height: 1.5; }
+
+  .big-btn { display: block; width: 100%; background: linear-gradient(180deg, #ffd65c, #ffb81f);
+    color: #4a3200; border: none; border-radius: 16px; padding: 15px; font-size: 19px; font-weight: 800; cursor: pointer;
+    box-shadow: 0 5px 0 #c98a08; margin-top: 10px; transition: transform .12s; }
+  .big-btn:active { transform: translateY(2px); box-shadow: 0 2px 0 #c98a08; }
+  .big-btn.secondary { background: #e3f0fb; color: #185d99; box-shadow: 0 5px 0 #b8d3ea; }
+  .btn-row { display: flex; gap: 8px; margin-top: 12px; }
+  .btn-row .big-btn { margin-top: 0; padding: 13px 6px; font-size: 16px; }
+  .mini-btn { background: #e3f0fb; color: #185d99; border: none; border-radius: 999px; padding: 9px 16px;
+    font-size: 15px; font-weight: 800; cursor: pointer; }
+  .link-btn { display: block; margin: 10px auto 0; background: none; border: none; color: #7f9cb5; font-size: 14px; cursor: pointer; text-decoration: underline; }
+
+  .q-count { text-align: center; color: #54738f; font-weight: 700; margin-bottom: 10px; }
+  .prompt { text-align: center; font-size: clamp(28px, 8.5vw, 42px); font-weight: 800; margin: 4px 0 6px; line-height: 1.25; }
+  .prompt.en { color: #d6336c; }
+  .prompt-sub { text-align: center; color: #54738f; font-size: 15px; font-weight: 600; margin-bottom: 14px; min-height: 22px; }
+  .ear-btn { display: block; margin: 0 auto 6px; width: 110px; height: 110px; border-radius: 50%; border: none; font-size: 54px; cursor: pointer;
+    background: linear-gradient(180deg, #ffd65c, #ffb81f); box-shadow: 0 6px 0 #c98a08; }
+  .ear-btn:active { transform: translateY(3px); box-shadow: 0 3px 0 #c98a08; }
+  .answers { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .answers.one { grid-template-columns: 1fr; }
+  .ans { background: #eaf4fc; border: 3px solid #cfe3f3; border-radius: 16px; padding: 14px 8px; min-height: 62px;
+    font-size: 19px; font-weight: 800; color: #123a5c; cursor: pointer; line-height: 1.3; }
+  .ans.correct { background: #d3f8d8; border-color: #35c759; animation: bounce .4s; }
+  .ans.wrong { background: #ffd9d9; border-color: #ff5252; animation: shake .4s; }
+  .ans.picked { border-color: #ffb81f; background: #fff5d6; }
+  .ans:disabled { cursor: default; opacity: .92; }
+  @keyframes bounce { 30% { transform: scale(1.06); } 60% { transform: scale(.98); } }
+  @keyframes shake { 20% { transform: translateX(6px); } 40% { transform: translateX(-6px); } 60% { transform: translateX(4px); } 80% { transform: translateX(-4px); } }
+  .feedback { text-align: center; font-size: 17px; font-weight: 700; min-height: 30px; margin-top: 14px; line-height: 1.5; }
+
+  /* board */
+  .board { background: #fffdf2; border: 3px dashed #7c97ad; border-radius: 22px; padding: 14px 10px 10px;
+    box-shadow: 0 8px 0 rgba(10,60,110,.25); animation: pop .25s ease; }
+  .board-title { text-align: center; color: #d6336c; font-size: 22px; font-weight: 800; direction: ltr;
+    font-family: "Comic Sans MS", "Chalkboard SE", "Marker Felt", cursive; }
+  .b-part { direction: ltr; display: inline-block; background: #fff; border: 2px solid #3d5a73; border-radius: 6px; padding: 1px 10px; font-size: 14px;
+    font-weight: 700; margin: 14px 4px 4px; font-family: "Comic Sans MS", "Chalkboard SE", "Marker Felt", cursive; transform: rotate(-1.5deg); }
+  .b-count { font-size: 13px; color: #54738f; font-weight: 700; margin-right: 6px; }
+  .b-row { display: flex; align-items: baseline; gap: 8px; width: 100%; background: none; border: none; text-align: left; direction: ltr;
+    padding: 6px; border-radius: 12px; cursor: pointer; color: #123a5c; }
+  .b-row.on { background: #fff3c9; }
+  .b-row.long { flex-wrap: wrap; row-gap: 0; }
+  .b-row.long .b-en { flex: 1 1 100%; }
+  .b-row.long .b-dash { padding-left: 14px; }
+  .b-en { font-size: 21px; font-weight: 700; font-family: "Comic Sans MS", "Chalkboard SE", "Marker Felt", cursive; }
+  .b-dash { color: #7c97ad; }
+  .b-he { font-size: 18px; font-weight: 700; flex: 1; text-align: left; }
+  .b-st { font-size: 13px; white-space: nowrap; }
+  .b-st span { opacity: .2; filter: grayscale(1); }
+  .b-st span.on { opacity: 1; filter: none; }
+  .board-foot { text-align: center; font-size: 13.5px; color: #54738f; font-weight: 700; margin-top: 8px; line-height: 1.6; }
+
+  /* flashcards */
+  .fc { text-align: center; min-height: 250px; display: flex; flex-direction: column; justify-content: center; }
+  .fc-emoji { font-size: 62px; line-height: 1.1; min-height: 70px; }
+  .fc-en { font-size: clamp(32px, 10vw, 50px); font-weight: 800; color: #d6336c; line-height: 1.2; }
+  .fc-he { font-size: 26px; font-weight: 800; margin-top: 8px; min-height: 36px; }
+  .fc-nav { display: flex; align-items: center; justify-content: space-between; margin-top: 12px; font-weight: 700; color: #54738f; }
+
+  /* memory */
+  .memory-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 9px; }
+  @media (max-width: 520px) { .memory-grid { grid-template-columns: repeat(3, 1fr); } }
+  .mem-card { aspect-ratio: 1; perspective: 600px; cursor: pointer; border: none; background: none; padding: 0; }
+  .mem-inner { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; transition: transform .4s; }
+  .mem-card.flipped .mem-inner { transform: rotateY(180deg); }
+  .mem-face { position: absolute; inset: 0; backface-visibility: hidden; border-radius: 14px; padding: 4px;
+    display: flex; align-items: center; justify-content: center; text-align: center; font-weight: 800; line-height: 1.2; }
+  .mem-back { background: linear-gradient(135deg, #1f7fd1, #155a9e); color: #fff; font-size: 30px; }
+  .mem-front { background: #fff; border: 3px solid #ffc93c; transform: rotateY(180deg); font-size: 17px; color: #123a5c; overflow: hidden; }
+  .mem-front.long { font-size: 13px; }
+  .mem-card.e .mem-front { background: #fff0f6; color: #d6336c; direction: ltr; }
+  .mem-card.matched .mem-front { background: #d3f8d8; border-color: #35c759; }
+
+  /* name */
+  .typed { display: block; direction: ltr; text-align: center; font-size: clamp(26px, 8vw, 38px); font-weight: 800; letter-spacing: 1px;
+    min-height: 54px; border-bottom: 5px solid #1f7fd1; margin: 10px auto; max-width: 420px; color: #1f7fd1; border-radius: 8px; padding: 0 6px; }
+  .typed.ok { background: #d3f8d8; border-color: #35c759; color: #156b2a; }
+  .typed .caret { display: inline-block; width: 3px; height: .9em; background: #1f7fd1; vertical-align: -3px; animation: blink 1s steps(1) infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+  .name-show { text-align: center; direction: ltr; font-size: 26px; font-weight: 800; color: #156b2a; min-height: 36px; letter-spacing: 1px; }
+  .kb { direction: ltr; margin-top: 8px; }
+  .kb-row { display: flex; justify-content: center; gap: 4px; margin-bottom: 5px; }
+  .kb-row button { flex: 1 1 0; max-width: 38px; height: 46px; border-radius: 9px; border: none; background: #eaf4fc; font-size: 20px;
+    font-weight: 800; color: #123a5c; cursor: pointer; box-shadow: 0 3px 0 #c3daee; padding: 0; }
+  .kb-row button:active { transform: translateY(2px); box-shadow: 0 1px 0 #c3daee; }
+  .kb-row button.wide { max-width: 58px; }
+  .kb-row button.space { max-width: 170px; flex: 4 1 0; font-size: 14px; }
+  .kb-row button.act { background: #ffd65c; box-shadow: 0 3px 0 #c98a08; }
+  .kb-row button.shift.on { background: #1f7fd1; color: #fff; box-shadow: 0 3px 0 #155a9e; }
+
+  /* progress */
+  .cov-row { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; font-size: 14.5px; font-weight: 700; }
+  .cov-row .lbl { width: 104px; }
+  .cov-bar { flex: 1; height: 13px; background: #d9e9f6; border-radius: 999px; overflow: hidden; }
+  .cov-bar > div { height: 100%; background: linear-gradient(90deg, #35c759, #9be15d); border-radius: 999px; width: 0; transition: width .5s; }
+  .cov-pct { width: 50px; text-align: left; color: #54738f; }
+  .cov-total { text-align: center; margin-top: 6px; font-size: 15px; font-weight: 800; color: #156b2a; }
+  .stat-line { text-align: center; margin-top: 6px; font-size: 14.5px; font-weight: 800; color: #8a5a00; }
+  .version-tag { text-align: center; color: #fff; font-size: 13px; margin-top: 12px; opacity: .92; }
+  .home-page-link { display: block; text-align: center; margin-top: 8px; color: #fff; font-size: 14px; font-weight: 700; }
+
+  .result-card { text-align: center; }
+  .result-card .big-emoji { font-size: 72px; display: block; margin-bottom: 6px; animation: bounce .6s; }
+  .result-card h2 { font-size: 25px; margin-bottom: 8px; }
+  .result-card p { color: #54738f; font-size: 17px; margin-bottom: 12px; line-height: 1.5; }
+  .stars { font-size: 34px; letter-spacing: 6px; margin-bottom: 8px; }
+  .grade { font-size: 68px; font-weight: 800; line-height: 1.1; color: #1f7fd1; }
+  .ex-miss { background: #fff1f1; border-radius: 12px; padding: 9px 12px; margin: 7px 0; font-size: 16px; font-weight: 700; text-align: center; line-height: 1.6; }
+  .ex-miss s { color: #b23b3b; } .ex-miss b { color: #156b2a; }
+
+  .confetti { position: fixed; top: -12px; z-index: 50; font-size: 22px; animation: fall linear forwards; pointer-events: none; }
+  @keyframes fall { to { transform: translateY(110vh) rotate(720deg); } }
+  .party-backdrop { position: fixed; inset: 0; background: rgba(8,40,80,.65); z-index: 40; }
+  .party-overlay { position: fixed; inset: 0; z-index: 60; display: flex; align-items: center; justify-content: center; padding: 18px; }
+  .party-card { background: #fbfdff; border-radius: 26px; padding: 26px 22px; max-width: 420px; width: 100%; text-align: center;
+    box-shadow: 0 10px 0 rgba(0,0,0,.3); animation: pop .35s ease; }
+  .party-card .big-emoji { font-size: 84px; display: block; animation: bounce .8s infinite; }
+  .party-card h2 { font-size: 24px; margin: 8px 0; }
+  .party-card p { font-size: 16px; line-height: 1.5; margin-bottom: 12px; color: #54738f; }
+
+  .home-link { position: absolute; top: 12px; right: 12px; z-index: 10; background: #fbfdff; border: none;
+    border-radius: 999px; padding: 10px 14px; font-weight: 800; font-size: 14px; cursor: pointer;
+    box-shadow: 0 4px 0 rgba(10,60,110,.3); color: #123a5c; }
+  .hidden { display: none !important; }
+  @media (max-width: 520px) { header { padding: 0 10px; } .container { padding-top: 14px; } }
+</style>
+</head>
+<body>
+<button class="home-link hidden" id="homeBtn" onclick="goHome()">🌈 תפריט</button>
+
+<div class="container">
+  <header>
+    <h1>🌈 אלופי האנגלית</h1>
+    <p id="headerSub"></p>
+  </header>
+
+  <div class="scorebar">
+    <div class="chip">⭐ ניקוד: <span id="totalScore">0</span></div>
+    <div class="chip">🔥 רצף: <span id="streak">0</span></div>
+  </div>
+
+  <!-- ===== MENU ===== -->
+  <div id="screen-menu">
+    <div class="card">
+      <div class="card-title">📚 לומדים</div>
+      <button class="menu-btn" onclick="openBoard()">
+        <span class="emoji">📋</span>
+        <span>לוח המילים<small>כל המילים והביטויים עם הפירוש, לפי חלקי היחידה</small></span>
+      </button>
+      <button class="menu-btn" onclick="openCards()">
+        <span class="emoji">🃏</span>
+        <span>כרטיסיות<small>קוראים מילה, מנחשים את הפירוש והופכים את הכרטיס</small></span>
+      </button>
+    </div>
+    <div class="card">
+      <div class="card-title">🎮 מתרגלים</div>
+      <div class="chips" id="partChips"></div>
+      <div class="hint" id="partsHint"></div>
+      <button class="menu-btn" onclick="startQuiz('meaning')">
+        <span class="emoji">🎯</span>
+        <span>מה הפירוש?<small>קוראים מילה באנגלית ובוחרים את הפירוש, ולהפך</small></span>
+      </button>
+      <button class="menu-btn" onclick="startQuiz('read')">
+        <span class="emoji">👂</span>
+        <span>שומעים וקוראים<small>שומעים מילה ומוצאים אותה בין המילים הכתובות</small></span>
+      </button>
+      <button class="menu-btn" onclick="startMemory()">
+        <span class="emoji">🧠</span>
+        <span>זיכרון<small>מוצאים זוגות: מילה באנגלית + הפירוש שלה</small></span>
+      </button>
+      <button class="menu-btn" onclick="openName()">
+        <span class="emoji">✍️</span>
+        <span>השם שלי באנגלית<small>במבחן צריך לכתוב שם פרטי ושם משפחה באנגלית</small></span>
+      </button>
+      <button class="menu-btn" onclick="startExam()">
+        <span class="emoji">🎓</span>
+        <span>מבחן מסכם<small>20 שאלות מכל היחידה וציון בסוף</small></span>
+      </button>
+    </div>
+    <div class="card">
+      <div class="card-title">📊 מה אני כבר יודע/ת?</div>
+      <div class="cov-row"><span class="lbl">🎯 פירוש</span><div class="cov-bar"><div id="covM"></div></div><span class="cov-pct" id="covMt"></span></div>
+      <div class="cov-row"><span class="lbl">👂 קריאה</span><div class="cov-bar"><div id="covR"></div></div><span class="cov-pct" id="covRt"></span></div>
+      <div class="cov-total" id="covTotal"></div>
+      <div class="stat-line" id="nameLine"></div>
+      <div class="stat-line hidden" id="examLine"></div>
+      <button class="link-btn" onclick="resetProgress()">איפוס התקדמות</button>
+    </div>
+    <div class="version-tag" id="versionTag"></div>
+    <a class="home-page-link" href="../../../#d3">🏠 לכל התרגולים</a>
+  </div>
+
+  <!-- ===== BOARD ===== -->
+  <div id="screen-board" class="hidden">
+    <div class="board">
+      <div class="board-title">Jet 2 – Unit 2 vocabulary</div>
+      <div id="boardList"></div>
+      <div class="board-foot">👆 לחיצה על מילה משמיעה אותה<br>🎯 יודעים את הפירוש · 👂 מזהים את המילה</div>
+    </div>
+  </div>
+
+  <!-- ===== FLASHCARDS ===== -->
+  <div id="screen-cards" class="hidden">
+    <div class="card">
+      <div class="q-count" id="fcPart"></div>
+      <div class="fc">
+        <div class="fc-emoji" id="fcEmoji"></div>
+        <div class="fc-en"><span class="ltr" id="fcEn"></span></div>
+        <div class="fc-he" id="fcHe"></div>
+      </div>
+      <div class="btn-row">
+        <button class="big-btn" id="fcFlip" onclick="flipCard()">👀 מה הפירוש?</button>
+        <button class="big-btn secondary" onclick="hearCard()">🔊 להשמיע</button>
+      </div>
+      <div class="fc-nav">
+        <button class="mini-btn" onclick="stepCard(-1)">➡️ הקודמת</button>
+        <span id="fcPos"></span>
+        <button class="mini-btn" onclick="stepCard(1)">הבאה ⬅️</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== QUIZ ===== -->
+  <div id="screen-quiz" class="hidden">
+    <div class="card">
+      <div class="q-count" id="quizCount"></div>
+      <div id="quizPrompt"></div>
+      <div class="prompt-sub" id="quizSub"></div>
+      <div class="answers" id="quizAnswers"></div>
+      <div class="feedback" id="quizFeedback"></div>
+      <button class="big-btn hidden" id="quizNext" onclick="nextQuizQ()">הלאה ⬅️</button>
+    </div>
+  </div>
+
+  <!-- ===== MEMORY ===== -->
+  <div id="screen-memory" class="hidden">
+    <div class="card">
+      <div class="q-count">מצאו את הזוגות: מילה באנגלית + הפירוש שלה</div>
+      <div class="memory-grid" id="memGrid"></div>
+    </div>
+  </div>
+
+  <!-- ===== NAME ===== -->
+  <div id="screen-name" class="hidden">
+    <div class="card">
+      <div class="card-title" id="nameTitle"></div>
+      <div class="hint" id="nameHint"></div>
+      <div class="name-show" id="nameShow"></div>
+      <span class="typed" id="nameTyped"></span>
+      <div class="feedback" id="nameMsg" style="margin-top:4px"></div>
+      <div class="kb" id="nameKb"></div>
+      <button class="big-btn" id="nameAct" onclick="nameSubmit()"></button>
+      <button class="link-btn" id="namePeek" onclick="namePeek()">👀 להציץ בשם לרגע</button>
+      <button class="link-btn" id="nameChange" onclick="nameSetup()">לשנות את השם השמור</button>
+    </div>
+  </div>
+
+  <!-- ===== RESULT ===== -->
+  <div id="screen-result" class="hidden">
+    <div class="card result-card">
+      <span class="big-emoji" id="resEmoji"></span>
+      <div class="stars" id="resStars"></div>
+      <div class="grade hidden" id="resGrade"></div>
+      <h2 id="resTitle"></h2>
+      <p id="resText"></p>
+      <div id="resExtra"></div>
+      <button class="big-btn" id="resAgain"></button>
+      <button class="big-btn secondary" onclick="goHome()">🌈 חזרה לתפריט</button>
+    </div>
+  </div>
+</div>
+
+<div class="party-backdrop hidden" id="partyBackdrop"></div>
+<div class="party-overlay hidden" id="partyOverlay">
+  <div class="party-card">
+    <span class="big-emoji">🏆</span>
+    <h2>יודעים את כל המילים!</h2>
+    <p>קוראים ומבינים את כל המילים והביטויים של Unit 2. נשאר רק לנסות את המבחן המסכם!</p>
+    <button class="big-btn" onclick="closeParty(); startExam();">🎓 למבחן המסכם!</button>
+    <button class="big-btn secondary" onclick="closeParty()">אחר כך</button>
+  </div>
+</div>
+
+<script>
+/* ================= DATA ================= */
+const META = { date: "2027-01-05", storeKey: "engVocab_2027-01-05" };
+const VERSION = "גרסה 1 · עודכן 21.12.2026";
+const W = (p, en, he, emoji, x) => ({ p, en, he, emoji, x: !!x });
+const WORDS = [
+  W(1, "basketball", "כדורסל", "🏀"), W(1, "come", "לבוא", "👋"), W(1, "game", "משחק", "🎲"), W(1, "okay", "בסדר", "👌"),
+  W(1, "park", "פארק", "🛝"), W(1, "play", "לשחק", "🤸"), W(1, "sunny", "שמשי", "☀️"), W(1, "warm", "חמים", "🌤️"),
+  W(1, "we", "אנחנו", "👫"), W(1, "good for you", "כל הכבוד לך", "👏"),
+  W(1, "What's the weather today?", "מה מזג האוויר היום?", "🌦️", 1), W(1, "Today is ...", "היום ...", "📅", 1),
+
+  W(2, "eat", "לאכול", "🍽️"), W(2, "fly a kite", "להעיף עפיפון", "🪁"), W(2, "funny", "מצחיק", "😂"), W(2, "near", "ליד, קרוב", "📍"),
+  W(2, "old", "ישן, זקן", "👴"), W(2, "play football", "לשחק כדורגל", "⚽"), W(2, "read a book", "לקרוא ספר", "📖"),
+  W(2, "stand", "לעמוד", "🧍"), W(2, "tree", "עץ", "🌳"), W(2, "who", "מי", "❓"),
+  W(2, "Can you ...?", "האם אתה יכול ...?", "🤔", 1), W(2, "I can ...", "אני יכול ...", "💪", 1), W(2, "I can't ...", "אני לא יכול ...", "🙅", 1),
+
+  W(3, "sky", "שמיים", "🌌"), W(3, "picture", "תמונה", "🖼️"), W(3, "cloud", "ענן", "☁️"), W(3, "father", "אבא", "👨"),
+  W(3, "mother", "אמא", "👩"), W(3, "nose", "אף", "👃"), W(3, "mouth", "פה", "👄"), W(3, "eyes", "עיניים", "👀"),
+  W(3, "home", "בית", "🏠"), W(3, "too", "גם כן", "➕"), W(3, "sleep", "לישון", "😴"),
+  W(3, "There's ...", "יש ... (אחד)", "☝️", 1),
+
+  W(4, "pants", "מכנסיים", "👖"), W(4, "shoes", "נעליים", "👟"), W(4, "shirt", "חולצה", "👕"), W(4, "socks", "גרביים", "🧦"),
+  W(4, "boots", "מגפיים", "🥾"), W(4, "dress", "שמלה", "👗"), W(4, "wear", "ללבוש", "🧢"), W(4, "store", "חנות", "🏪"),
+  W(4, "they", "הם, הן", "👥"), W(4, "ice cream", "גלידה", "🍦"), W(4, "children", "ילדים", "🧒"),
+  W(4, "Do you want?", "האם אתה רוצה?", "🙋", 1), W(4, "I want ...", "אני רוצה ...", "😍", 1), W(4, "I don't want ...", "אני לא רוצה ...", "🙅‍♀️", 1),
+
+  W(5, "coat", "מעיל", "🧥"), W(5, "pool", "בריכה", "🏊"), W(5, "wall", "קיר", "🧱"), W(5, "beautiful", "יפה", "🌸"),
+  W(5, "climb", "לטפס", "🧗"), W(5, "winter", "חורף", "⛄"), W(5, "summer", "קיץ", "🏖️"), W(5, "autumn", "סתיו", "🍂"),
+  W(5, "spring", "אביב", "🌷"), W(5, "cold", "קר", "🥶"), W(5, "snow", "שלג", "❄️"),
+  W(5, "There are ...", "יש ... (הרבה)", "✌️", 1),
+];
+const PARTS = [1, 2, 3, 4, 5];
+const KINDS = ["meaning", "read"];
+
+/* ================= BASICS ================= */
+const $ = id => document.getElementById(id);
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+function shuffle(arr) { const a = [...arr]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;");
+
+const store = (() => { try { return JSON.parse(localStorage.getItem(META.storeKey) || "{}"); } catch (e) { return {}; } })();
+store.cov = store.cov || {}; KINDS.forEach(k => store.cov[k] = store.cov[k] || {});
+store.score = store.score || 0; store.parts = store.parts || [];
+function saveStore() { try { localStorage.setItem(META.storeKey, JSON.stringify(store)); } catch (e) {} }
+
+let totalScore = store.score, streak = 0, currentScreen = "menu";
+const screens = ["menu","board","cards","quiz","memory","name","result"];
+function show(name) {
+  currentScreen = name;
+  if (name !== "result" && name !== "menu") document.querySelectorAll(".confetti").forEach(el => el.remove());
+  screens.forEach(s => $("screen-" + s).classList.toggle("hidden", s !== name));
+  $("homeBtn").classList.toggle("hidden", name === "menu");
+  document.body.classList.toggle("playing", name !== "menu");
+  window.scrollTo({ top: 0 });
+}
+function goHome() { hush(); examMode = false; renderProgress(); show("menu"); maybeCelebrate(); }
+function addScore(n) { totalScore += n; $("totalScore").textContent = totalScore; store.score = totalScore; saveStore(); }
+function setStreak(ok) { streak = ok ? streak + 1 : 0; $("streak").textContent = streak; }
+
+/* ================= VOICE ================= */
+const hasSpeech = "speechSynthesis" in window;
+let enVoice = null;
+function loadVoices() {
+  try {
+    const vs = speechSynthesis.getVoices();
+    enVoice = vs.find(v => /^en[-_]US/i.test(v.lang)) || vs.find(v => /^en/i.test(v.lang)) || null;
+  } catch (e) {}
+}
+function hush() { try { if (hasSpeech) speechSynthesis.cancel(); } catch (e) {} }
+function sayWord(w) {
+  hush();
+  if (!hasSpeech) return;
+  try {
+    const u = new SpeechSynthesisUtterance(w.en.replace(/\.\.\./g, "").replace(/\s+\?/, "?").trim());
+    u.lang = "en-US"; u.rate = 0.8;
+    if (enVoice) u.voice = enVoice;
+    speechSynthesis.speak(u);
+  } catch (e) {}
+}
+let audioCtx;
+function beep(freq, dur = .15, type = "sine", gain = .15) {
+  try {
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = type; o.frequency.value = freq;
+    g.gain.value = gain; g.gain.exponentialRampToValueAtTime(.001, audioCtx.currentTime + dur);
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(); o.stop(audioCtx.currentTime + dur);
+  } catch (e) {}
+}
+const sndGood = () => { beep(660, .1); setTimeout(() => beep(880, .15), 90); };
+const sndBad = () => beep(180, .28, "sawtooth", .08);
+const sndWin = () => [523,659,784,1047].forEach((f,i) => setTimeout(() => beep(f,.2), i*160));
+function confetti(n = 30) {
+  const emojis = ["🌈","⭐","☀️","❄️","🌷","🍂","🎉","✨","🏆"];
+  for (let i = 0; i < n; i++) {
+    const el = document.createElement("div");
+    el.className = "confetti";
+    el.textContent = emojis[Math.floor(Math.random()*emojis.length)];
+    el.style.left = Math.random()*100 + "vw";
+    el.style.fontSize = (20 + Math.random()*16) + "px";
+    el.style.animationDuration = (2.5 + Math.random()*2.5) + "s";
+    el.style.animationDelay = Math.random()*0.6 + "s";
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 6500);
+  }
+}
+
+/* ================= COVERAGE ================= */
+const isCov = (kind, w) => !!store.cov[kind][w.en];
+const covCount = kind => WORDS.filter(w => isCov(kind, w)).length;
+const allCovered = () => KINDS.every(k => covCount(k) === WORDS.length);
+function cover(kind, w) {
+  const was = allCovered();
+  store.cov[kind][w.en] = 1;
+  if (!was && allCovered() && !store.celebrated) { store.celebrated = true; store.pendingParty = true; }
+  saveStore(); renderProgress();
+}
+const selected = () => WORDS.filter(w => !store.parts.length || store.parts.includes(w.p));
+function sample(kind, n) {
+  const pool = selected();
+  const fresh = shuffle(pool.filter(w => !isCov(kind, w))), seen = shuffle(pool.filter(w => isCov(kind, w)));
+  return shuffle(fresh.concat(seen).slice(0, n));
+}
+function renderPartChips() {
+  const sel = store.parts;
+  $("partChips").innerHTML = PARTS.map(p => `<button class="chipb${sel.includes(p) ? " on" : ""}" onclick="togglePart(${p})">חלק ${p}</button>`).join("") +
+    `<button class="chipb${sel.length ? "" : " on"}" onclick="togglePart(0)">הכול</button>`;
+  $("partsHint").textContent = sel.length
+    ? "מתרגלים " + selected().length + " מילים מחלק " + [...sel].sort().join(", ")
+    : "מתרגלים את כל " + WORDS.length + " המילים. אפשר לבחור חלקים מסוימים";
+}
+function togglePart(p) {
+  if (p === 0) store.parts = [];
+  else store.parts = store.parts.includes(p) ? store.parts.filter(x => x !== p) : store.parts.concat([p]);
+  if (store.parts.length === PARTS.length) store.parts = [];
+  saveStore(); renderPartChips();
+}
+function renderProgress() {
+  let done = 0;
+  [["meaning","covM"],["read","covR"]].forEach(([k, id]) => {
+    const c = covCount(k); done += c;
+    $(id).style.width = (c / WORDS.length * 100) + "%";
+    $(id + "t").textContent = c + "/" + WORDS.length;
+  });
+  const total = WORDS.length * 2;
+  $("covTotal").textContent = done === total ? "🏆 יודעים את כל המילים!" : "סה\"כ: " + Math.round(done / total * 100) + "% מהדרך";
+  store.summary = { done, total };
+  saveStore();
+  $("nameLine").textContent = !store.myName ? "✍️ השם באנגלית: עוד לא שמרנו"
+    : store.nameOk ? "✍️ השם באנגלית: כתבנו נכון מהזיכרון " + store.nameOk + (store.nameOk === 1 ? " פעם" : " פעמים") + " ✅"
+    : "✍️ השם באנגלית: שמור, עוד לא תרגלנו מהזיכרון";
+  const hasExam = store.examBest != null;
+  $("examLine").classList.toggle("hidden", !hasExam);
+  if (hasExam) $("examLine").textContent = "🎓 ציון במבחן המסכם: " + (store.examLast != null ? store.examLast : store.examBest) +
+    (store.examCount > 1 ? " · שיא: " + store.examBest + " · " + store.examCount + " ניסיונות" : "");
+  $("versionTag").textContent = VERSION + " · " + WORDS.length + " מילים וביטויים";
+  renderPartChips();
+}
+function resetProgress() {
+  if (!confirm("לאפס את כל ההתקדמות והניקוד? (השם השמור יישאר)")) return;
+  ["celebrated","pendingParty","examBest","examLast","examCount","examDate","examHistory","nameOk"].forEach(k => delete store[k]);
+  KINDS.forEach(k => store.cov[k] = {});
+  store.score = 0; totalScore = 0; streak = 0;
+  $("totalScore").textContent = 0; $("streak").textContent = 0;
+  saveStore(); renderProgress();
+}
+function maybeCelebrate() {
+  if (!store.pendingParty) return;
+  store.pendingParty = false; saveStore();
+  setTimeout(() => {
+    $("partyBackdrop").classList.remove("hidden"); $("partyOverlay").classList.remove("hidden");
+    for (let w = 0; w < 4; w++) setTimeout(() => confetti(34), w * 900);
+    sndWin();
+  }, 700);
+}
+function closeParty() {
+  $("partyOverlay").classList.add("hidden"); $("partyBackdrop").classList.add("hidden");
+  document.querySelectorAll(".confetti").forEach(el => el.remove());
+}
+
+/* ================= RESULT ================= */
+function showResult({ emoji, stars, grade, title, text, extra, againFn, againLabel, party }) {
+  $("resEmoji").textContent = emoji;
+  $("resStars").textContent = stars || "";
+  $("resGrade").classList.toggle("hidden", grade == null);
+  $("resGrade").textContent = grade != null ? grade : "";
+  $("resTitle").textContent = title;
+  $("resText").textContent = text;
+  $("resExtra").innerHTML = extra || "";
+  $("resAgain").textContent = againLabel;
+  $("resAgain").onclick = againFn;
+  show("result");
+  if (party) { confetti(party); sndWin(); }
+  maybeCelebrate();
+}
+function ratioResult(correct, total, title, againFn, againLabel) {
+  const r = correct / total;
+  showResult({
+    emoji: r >= .9 ? "🏆" : r >= .6 ? "🎉" : "💪",
+    stars: r >= .9 ? "⭐⭐⭐" : r >= .6 ? "⭐⭐" : "⭐",
+    title,
+    text: r >= .9 ? `וואו! ${correct} מתוך ${total} — ממש אלופים!` : r >= .6 ? `יפה מאוד! ${correct} מתוך ${total}. עוד סיבוב וזה מושלם!` : `${correct} מתוך ${total}. שווה להציץ בלוח המילים ולנסות שוב.`,
+    againFn, againLabel, party: r >= .9 ? 40 : r >= .6 ? 20 : 0,
+  });
+}
+
+/* ================= BOARD ================= */
+function openBoard() {
+  hush();
+  $("boardList").innerHTML = PARTS.map(p => {
+    const ws = WORDS.filter(w => w.p === p);
+    return `<div><span class="b-part">Unit 2 part ${p}</span><span class="b-count">${ws.length} מילים</span></div>` +
+      ws.map(w => { const i = WORDS.indexOf(w); return `<button class="b-row${w.en.length > 13 ? " long" : ""}" id="br${i}" onclick="boardTap(${i})">
+        <span class="b-en">${esc(w.en)}</span><span class="b-dash">–</span><span class="b-he" dir="rtl">${w.he}</span>
+        <span class="b-st"><span class="${isCov("meaning", w) ? "on" : ""}">🎯</span><span class="${isCov("read", w) ? "on" : ""}">👂</span></span>
+      </button>`; }).join("");
+  }).join("");
+  show("board");
+}
+function boardTap(i) {
+  document.querySelectorAll(".b-row.on").forEach(el => el.classList.remove("on"));
+  $("br" + i).classList.add("on");
+  sayWord(WORDS[i]);
+}
+
+/* ================= FLASHCARDS ================= */
+let fcList = [], fcIdx = 0, fcOpen = false;
+function openCards() { fcList = selected(); fcIdx = 0; fcOpen = false; renderCard(); show("cards"); }
+function renderCard() {
+  const w = fcList[fcIdx];
+  $("fcPart").textContent = "Unit 2 part " + w.p;
+  $("fcEn").textContent = w.en;
+  $("fcEmoji").textContent = fcOpen ? w.emoji : "";
+  $("fcHe").textContent = fcOpen ? w.he : "";
+  $("fcFlip").textContent = fcOpen ? "🙈 להסתיר" : "👀 מה הפירוש?";
+  $("fcPos").textContent = `${fcIdx + 1} / ${fcList.length}`;
+}
+function flipCard() { fcOpen = !fcOpen; renderCard(); if (fcOpen) sayWord(fcList[fcIdx]); }
+function hearCard() { sayWord(fcList[fcIdx]); }
+function stepCard(d) { hush(); fcIdx = (fcIdx + d + fcList.length) % fcList.length; fcOpen = false; renderCard(); }
+
+/* ================= QUIZ + EXAM ================= */
+function others(w, n, lookAlike) {
+  let pool = WORDS.filter(x => x !== w && x.x === w.x && x.he !== w.he);
+  if (lookAlike) {
+    const score = x => (x.en[0].toLowerCase() === w.en[0].toLowerCase() ? 3 : 0) + (x.en.slice(-1) === w.en.slice(-1) ? 1 : 0) +
+      (Math.abs(x.en.length - w.en.length) <= 1 ? 1 : 0) + Math.random() * 1.5;
+    pool = pool.map(x => [score(x), x]).sort((a, b) => b[0] - a[0]).slice(0, 6).map(p => p[1]);
+  }
+  return shuffle(pool).slice(0, n);
+}
+function makeQ(w, type) {
+  return { w, type, opts: shuffle([w, ...others(w, 3, type !== "en2he")]) };
+}
+let quizQs = [], quizIdx = 0, quizCorrect = 0, quizMode = "meaning", examMode = false, examAns = [];
+function startQuiz(mode) {
+  examMode = false; quizMode = mode;
+  quizQs = sample(mode, 10).map(w => makeQ(w, mode === "read" ? "listen" : Math.random() < .6 ? "en2he" : "he2en"));
+  quizIdx = 0; quizCorrect = 0; show("quiz"); renderQuizQ();
+}
+function startExam() {
+  hush(); examMode = true; examAns = [];
+  const ws = shuffle(WORDS).slice(0, 20);
+  quizQs = shuffle(ws.map((w, i) => makeQ(w, i < 12 ? "en2he" : i < 16 ? "he2en" : "listen")));
+  quizIdx = 0; quizCorrect = 0; show("quiz"); renderQuizQ();
+}
+function renderQuizQ() {
+  const q = quizQs[quizIdx], w = q.w;
+  $("quizCount").textContent = (examMode ? "🎓 שאלה " : "שאלה ") + `${quizIdx + 1} מתוך ${quizQs.length}`;
+  if (q.type === "en2he") {
+    $("quizPrompt").innerHTML = `<div class="prompt en"><span class="ltr">${esc(w.en)}</span></div>`;
+    $("quizSub").innerHTML = examMode ? "מה הפירוש בעברית?" : `מה הפירוש בעברית? <button class="mini-btn" style="padding:5px 12px" onclick="sayWord(quizQs[quizIdx].w)">🔊 עזרה</button>`;
+  } else if (q.type === "he2en") {
+    $("quizPrompt").innerHTML = `<div class="prompt">${w.he}</div>`;
+    $("quizSub").textContent = "איזו מילה באנגלית מתאימה?";
+  } else {
+    $("quizPrompt").innerHTML = `<button class="ear-btn" onclick="sayWord(quizQs[quizIdx].w)">🔊</button>`;
+    $("quizSub").textContent = "הקשיבו ובחרו את המילה ששמעתם";
+  }
+  $("quizFeedback").innerHTML = "";
+  $("quizNext").classList.add("hidden");
+  const longest = Math.max(...q.opts.map(o => (q.type === "en2he" ? o.he : o.en).length));
+  $("quizAnswers").className = "answers" + (longest > 14 ? " one" : "");
+  $("quizAnswers").innerHTML = "";
+  q.opts.forEach(o => {
+    const btn = document.createElement("button");
+    btn.className = "ans";
+    btn.innerHTML = q.type === "en2he" ? o.he : `<span class="ltr">${esc(o.en)}</span>`;
+    btn.onclick = () => answerQuiz(btn, o);
+    $("quizAnswers").appendChild(btn);
+  });
+  if (q.type === "listen") sayWord(w);
+}
+let quizLock = false;
+function answerQuiz(btn, o) {
+  const q = quizQs[quizIdx], w = q.w, ok = o === w;
+  if (examMode) {
+    if (quizLock) return;
+    quizLock = true; btn.classList.add("picked"); beep(520, .07, "sine", .07);
+    examAns.push(o);
+    setTimeout(() => { quizLock = false; quizIdx++; quizIdx < quizQs.length ? renderQuizQ() : finishExam(); }, 230);
+    return;
+  }
+  [...$("quizAnswers").children].forEach((x, i) => { x.disabled = true; if (q.opts[i] === w) x.classList.add("correct"); });
+  const pair = `<span class="ltr">${esc(w.en)}</span> = ${w.he} ${w.emoji}`;
+  if (ok) {
+    quizCorrect++; addScore(10 + Math.min(streak, 5) * 2); setStreak(true); sndGood();
+    cover(q.type === "listen" ? "read" : "meaning", w);
+    $("quizFeedback").innerHTML = `✅ נכון! ${pair}`;
+  } else {
+    btn.classList.add("wrong"); setStreak(false); sndBad();
+    $("quizFeedback").innerHTML = `❌ לא נורא! ${pair}`;
+  }
+  if (q.type !== "listen") sayWord(w);
+  $("quizNext").classList.remove("hidden");
+}
+function nextQuizQ() {
+  quizIdx++;
+  if (quizIdx < quizQs.length) { renderQuizQ(); return; }
+  hush();
+  if (quizMode === "read") ratioResult(quizCorrect, quizQs.length, "סיימתם את סיבוב ההקשבה!", () => startQuiz("read"), "👂 עוד סיבוב");
+  else ratioResult(quizCorrect, quizQs.length, "סיימתם את סיבוב הפירושים!", () => startQuiz("meaning"), "🎯 עוד סיבוב");
+}
+function finishExam() {
+  hush(); examMode = false;
+  const wrong = [];
+  quizQs.forEach((q, i) => {
+    if (examAns[i] === q.w) cover(q.type === "listen" ? "read" : "meaning", q.w); else wrong.push([q, examAns[i]]);
+  });
+  const grade = Math.round((quizQs.length - wrong.length) / quizQs.length * 100);
+  store.examBest = Math.max(store.examBest || 0, grade);
+  store.examLast = grade;
+  store.examCount = (store.examCount || 0) + 1;
+  store.examDate = new Date().toISOString();
+  store.examHistory = (store.examHistory || []).concat([{ grade, date: store.examDate }]).slice(-20);
+  saveStore(); renderProgress();
+  showResult({
+    emoji: grade >= 90 ? "🏆" : grade >= 75 ? "🎉" : grade >= 55 ? "💪" : "📚", grade,
+    title: grade >= 90 ? "מצוין! מוכנים למבחן!" : grade >= 75 ? "יפה מאוד!" : grade >= 55 ? "בדרך הנכונה!" : "עוד קצת תרגול וזה שם!",
+    text: `עניתם נכון על ${quizQs.length - wrong.length} מתוך ${quizQs.length} שאלות.` + (wrong.length ? " אלה המילים שכדאי לחזור עליהן:" : " בלי אף טעות!"),
+    extra: wrong.map(([q, mine]) => `<div class="ex-miss"><b class="ltr">${esc(q.w.en)}</b> = <b>${q.w.he}</b> ${q.w.emoji}<br>ענית: <s>${q.type === "en2he" ? mine.he : `<span class="ltr">${esc(mine.en)}</span>`}</s></div>`).join(""),
+    againFn: startExam, againLabel: "🎓 מבחן נוסף", party: grade >= 85 ? 45 : grade >= 55 ? 15 : 0,
+  });
+}
+
+/* ================= MEMORY ================= */
+let memFirst = null, memLock = false, memMatched = 0, memTotal = 0;
+function startMemory() {
+  const ws = sample("meaning", 6);
+  memFirst = null; memLock = false; memMatched = 0; memTotal = ws.length;
+  const cards = shuffle(ws.flatMap(w => [{ w, kind: "e", text: w.en }, { w, kind: "h", text: w.he }]));
+  $("memGrid").innerHTML = "";
+  cards.forEach(c => {
+    const el = document.createElement("button");
+    el.className = "mem-card " + c.kind;
+    el.innerHTML = `<div class="mem-inner"><div class="mem-face mem-back">${c.kind === "e" ? "🔤" : "⭐"}</div><div class="mem-face mem-front${c.text.length > 11 ? " long" : ""}">${esc(c.text)}</div></div>`;
+    el.onclick = () => flipMem(el, c);
+    $("memGrid").appendChild(el);
+  });
+  show("memory");
+}
+function flipMem(el, c) {
+  if (memLock || el.classList.contains("flipped")) return;
+  el.classList.add("flipped"); beep(500, .07, "sine", .07);
+  if (c.kind === "e") sayWord(c.w);
+  if (!memFirst) { memFirst = { el, c }; return; }
+  const first = memFirst; memFirst = null;
+  if (first.c.w === c.w && first.c.kind !== c.kind) {
+    first.el.classList.add("matched"); el.classList.add("matched");
+    memMatched++; addScore(15); setStreak(true); sndGood(); cover("meaning", c.w);
+    if (memMatched === memTotal) setTimeout(() => ratioResult(memTotal, memTotal, "זיכרון של אלופים!", startMemory, "🧠 לשחק שוב"), 700);
+  } else {
+    memLock = true; setStreak(false);
+    setTimeout(() => { first.el.classList.remove("flipped"); el.classList.remove("flipped"); memLock = false; }, 1000);
+  }
+}
+
+/* ================= MY NAME ================= */
+let nameTyped = "", nameShift = true, nameSetupMode = false, namePeeked = false, nameLock = false;
+function buildNameKb() {
+  const rows = ["qwertyuiop", "asdfghjkl", "zxcvbnm"];
+  $("nameKb").innerHTML = rows.map(r => `<div class="kb-row">${[...r].map(c => `<button data-k="${c}">${nameShift ? c.toUpperCase() : c}</button>`).join("")}</div>`).join("") +
+    `<div class="kb-row"><button data-k="shift" class="wide shift${nameShift ? " on" : ""}">⇧</button><button data-k="-" class="wide">-</button><button data-k="space" class="space">רווח</button><button data-k="back" class="wide act">⌫</button></div>`;
+  $("nameKb").querySelectorAll("button").forEach(b => b.onclick = () => nameKey(b.dataset.k));
+}
+function renderNameTyped() {
+  $("nameTyped").classList.remove("ok");
+  $("nameTyped").innerHTML = esc(nameTyped).replace(/ /g, "&nbsp;") + '<span class="caret"></span>';
+}
+function nameKey(k) {
+  if (currentScreen !== "name" || nameLock) return;
+  $("nameMsg").textContent = "";
+  if (k === "shift") nameShift = !nameShift;
+  else if (k === "back") { nameTyped = nameTyped.slice(0, -1); nameShift = nameTyped === "" || nameTyped.endsWith(" "); }
+  else if (k === "space") { if (nameTyped && !nameTyped.endsWith(" ")) { nameTyped += " "; nameShift = true; } }
+  else if (nameTyped.length < 26) { nameTyped += k.length === 1 && /[a-z]/.test(k) ? (nameShift ? k.toUpperCase() : k) : k; nameShift = false; }
+  buildNameKb(); renderNameTyped();
+}
+document.addEventListener("keydown", e => {
+  if (currentScreen !== "name") return;
+  if (/^[a-zA-Z]$/.test(e.key)) { nameShift = e.key !== e.key.toLowerCase(); nameKey(e.key.toLowerCase()); }
+  else if (e.key === " ") { e.preventDefault(); nameKey("space"); }
+  else if (e.key === "-") nameKey("-");
+  else if (e.key === "Backspace") { e.preventDefault(); nameKey("back"); }
+  else if (e.key === "Enter") nameSubmit();
+});
+function openName() { store.myName ? namePractice() : nameSetup(); show("name"); }
+function nameReset() { nameTyped = ""; nameShift = true; nameLock = false; namePeeked = false; $("nameShow").textContent = ""; $("nameMsg").innerHTML = ""; buildNameKb(); renderNameTyped(); }
+function nameSetup() {
+  nameSetupMode = true; nameReset();
+  $("nameTitle").textContent = "✍️ איך כותבים את השם שלך באנגלית?";
+  $("nameHint").innerHTML = "כתבו יחד עם אמא או אבא את <b>השם הפרטי ושם המשפחה</b>.<br>כל שם מתחיל באות גדולה. השם נשמר רק במכשיר הזה.";
+  $("nameAct").textContent = "💾 זה השם שלי";
+  $("namePeek").classList.add("hidden"); $("nameChange").classList.add("hidden");
+}
+function namePractice() {
+  nameSetupMode = false; nameReset();
+  $("nameTitle").textContent = "✍️ כותבים את השם מהזיכרון";
+  $("nameHint").innerHTML = "כתבו את השם הפרטי ושם המשפחה שלכם באנגלית, בלי להציץ.<br>זכרו: אות גדולה בתחילת כל שם.";
+  $("nameAct").textContent = "✔ בדיקה";
+  $("namePeek").classList.remove("hidden"); $("nameChange").classList.remove("hidden");
+}
+function namePeek() {
+  namePeeked = true; $("nameShow").textContent = store.myName;
+  setTimeout(() => { if (currentScreen === "name" && !nameSetupMode) $("nameShow").textContent = ""; }, 2500);
+}
+function nameSubmit() {
+  if (currentScreen !== "name" || nameLock) return;
+  const t = nameTyped.trim().replace(/\s+/g, " ");
+  if (!t) return;
+  if (nameSetupMode) {
+    if (t.split(" ").length < 2) { $("nameMsg").textContent = "צריך גם שם פרטי וגם שם משפחה, עם רווח ביניהם"; return; }
+    store.myName = t; delete store.nameOk; saveStore(); sndGood();
+    $("nameMsg").textContent = "נשמר! עכשיו ננסה לכתוב אותו מהזיכרון";
+    nameLock = true; setTimeout(namePractice, 1300);
+    return;
+  }
+  if (t === store.myName) {
+    sndGood(); $("nameTyped").classList.add("ok"); nameLock = true;
+    if (!namePeeked) { store.nameOk = (store.nameOk || 0) + 1; addScore(20); saveStore(); confetti(20); }
+    $("nameMsg").textContent = namePeeked ? "✅ נכון! בפעם הבאה נסו בלי להציץ" : "✅ מושלם! ככה כותבים את השם שלך";
+    setTimeout(() => { if (currentScreen === "name") namePractice(); }, 2200);
+  } else if (t.toLowerCase() === store.myName.toLowerCase()) {
+    sndBad(); $("nameMsg").textContent = "כמעט! האותיות נכונות. זכרו אות גדולה בתחילת כל שם";
+  } else {
+    sndBad(); $("nameShow").textContent = store.myName;
+    $("nameMsg").textContent = "עוד לא. הסתכלו על השם למעלה וכתבו שוב";
+    namePeeked = true; nameTyped = ""; nameShift = true; buildNameKb(); renderNameTyped();
+    setTimeout(() => { if (currentScreen === "name" && !nameSetupMode) $("nameShow").textContent = ""; }, 3500);
+  }
+}
+
+/* ================= INIT ================= */
+(function () {
+  const d = new Date(META.date + "T00:00:00"), today = new Date(); today.setHours(0, 0, 0, 0);
+  const days = Math.round((d - today) / 86400000);
+  const dateTxt = d.toLocaleDateString("he-IL", { weekday: "long" }) + ", " + d.getDate() + "." + (d.getMonth() + 1) + "." + d.getFullYear();
+  const when = days > 1 ? `המבחן ב${dateTxt} (עוד ${days} ימים)` : days === 1 ? `המבחן מחר, ${dateTxt}` : days === 0 ? "המבחן היום — בהצלחה! 🍀" : `המבחן היה ב${dateTxt}`;
+  $("headerSub").innerHTML = `מבחן באנגלית לשכבה ד׳ · <span class="ltr">Jet 2 – Unit 2</span><br>${when}`;
+})();
+if (hasSpeech) { loadVoices(); try { speechSynthesis.onvoiceschanged = loadVoices; } catch (e) {} }
+$("totalScore").textContent = totalScore;
+renderProgress();
+</script>
+</body>
+</html>

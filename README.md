@@ -18,3 +18,4 @@
 | ה1 | מדעים | 17.12.2026 | משאבי טבע, סלעים וקרקעות | `ido/science/2026-12-17-natural-resources-rocks/` |
 | ד3 | חשבון | תרגול חופשי | לוח הכפל | `d3/math/multiplication-table/` |
 | ד3 | הכתבות באנגלית | 17.12.2026 | Unit 2 part 3 | `d3/english/2026-12-17-unit2-part3/` |
+| ד3 (שכבה ד) | אנגלית | 5.1.2027 | אוצר מילים Unit 2 | `d3/english/2027-01-05-unit2-vocabulary/` |
