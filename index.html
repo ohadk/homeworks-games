@@ -120,6 +120,11 @@ const GAMES = [
     exam: "2027-01-05", link: "d3/english/2027-01-05-unit2-vocabulary/", storeKey: "engVocab_2027-01-05",
     grad: "linear-gradient(135deg, #4fb3e8, #1f6fc0)", floaties: ["☀️","❄️","👕","📚"],
     coverLabel: "מהדרך", coverAll: "המילים",
+  },  {
+    grade: "d3", subject: "קריאה", icon: "📖", title: "הסוד שמאחורי מדף הספרים",
+    exam: null, link: "d3/reading/secret-behind-bookshelf/", storeKey: "readTask_secret-bookshelf",
+    grad: "linear-gradient(135deg, #3a9a82, #1b5560)", floaties: ["📚","⏱️","🗝️","🗺️"],
+    countLabel: "קריאות", blurb: "קוראים 10 פעמים עם שעון עצר ושולחים תוצאות בוואטסאפ",
   },
 ];
 
@@ -144,7 +149,7 @@ function myStatus(g) {
   const what = g.coverLabel || "מהחומר";
   if (st.summary && st.summary.total) {
     const pct = Math.round(st.summary.done / st.summary.total * 100);
-    parts.push(pct === 100 ? "🏆 כיסית את כל " + (g.coverAll || "החומר") : pct > 0 ? "📊 כיסית " + pct + "% " + what : "");
+    parts.push(g.countLabel ? (st.summary.done ? "⏱️ " + st.summary.done + " מתוך " + st.summary.total + " " + g.countLabel : "") : pct === 100 ? "🏆 כיסית את כל " + (g.coverAll || "החומר") : pct > 0 ? "📊 כיסית " + pct + "% " + what : "");
   }
   if (st.examBest != null) parts.push("🎓 " + (g.examLabel || "ציון במבחן המסכם") + ": " + (st.examLast != null ? st.examLast : st.examBest));
   const text = parts.filter(Boolean).join(" · ");

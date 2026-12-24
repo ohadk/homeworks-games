@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>📖 משימת קריאה — הסוד שמאחורי מדף הספרים</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  button { font-family: inherit; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+  body {
+    font-family: "Rubik", "Arial Hebrew", "Segoe UI", Arial, sans-serif;
+    background: linear-gradient(180deg, #2f7d6b 0%, #1f5f57 50%, #173f4a 100%);
+    min-height: 100vh; color: #1f3330; overflow-x: hidden;
+  }
+  .ltr { direction: ltr; unicode-bidi: isolate; display: inline-block; }
+  .container { position: relative; max-width: 680px; margin: 0 auto; padding: 20px 16px 100px; }
+  header { text-align: center; margin-bottom: 16px; }
+  header h1 { color: #fff; font-size: clamp(24px, 6.4vw, 36px); text-shadow: 0 3px 0 rgba(0,0,0,.25); line-height: 1.25; }
+  header p { color: #d8f1e8; font-size: 16px; margin-top: 6px; font-weight: 600; }
+  body.playing header { display: none; }
+
+  .card { background: #fffdf6; border-radius: 22px; padding: 20px; box-shadow: 0 8px 0 rgba(0,0,0,.25); margin-bottom: 16px; animation: pop .25s ease; }
+  @keyframes pop { from { transform: scale(.97); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  .card-title { font-weight: 800; font-size: 18px; margin-bottom: 12px; text-align: center; }
+  .hint { text-align: center; color: #5d7570; font-size: 14.5px; line-height: 1.6; }
+
+  .big-btn { display: block; width: 100%; background: linear-gradient(180deg, #ffd65c, #ffb81f); color: #4a3200; border: none;
+    border-radius: 16px; padding: 16px; font-size: 20px; font-weight: 800; cursor: pointer; box-shadow: 0 5px 0 #c98a08; margin-top: 10px; text-align: center; text-decoration: none; }
+  .big-btn:active { transform: translateY(2px); box-shadow: 0 2px 0 #c98a08; }
+  .big-btn.secondary { background: #e2f1ec; color: #1f5f57; box-shadow: 0 5px 0 #b6d6cc; }
+  .big-btn.wa { background: linear-gradient(180deg, #3fdc7c, #1faf58); color: #fff; box-shadow: 0 5px 0 #14803e; }
+  .big-btn.stop { background: linear-gradient(180deg, #ff8f8f, #f25555); color: #fff; box-shadow: 0 5px 0 #b93434; }
+  .big-btn:disabled { opacity: .45; cursor: default; }
+  .link-btn { display: block; margin: 12px auto 0; background: none; border: none; color: #8aa39d; font-size: 13.5px; cursor: pointer; text-decoration: underline; }
+
+  .name-in { width: 100%; border: 3px solid #cfe5de; border-radius: 14px; padding: 12px 14px; font-family: inherit; font-size: 18px; font-weight: 700;
+    color: #1f3330; background: #fff; text-align: center; }
+  .name-in:focus { outline: none; border-color: #2f7d6b; }
+
+  .dots { display: flex; gap: 4px; justify-content: center; direction: ltr; margin: 4px 0 12px; }
+  .dot { flex: 0 1 30px; aspect-ratio: 1; min-width: 0; border-radius: 50%; background: #e2f1ec; color: #8aa39d; font-weight: 800; font-size: 14px;
+    display: flex; align-items: center; justify-content: center; }
+  .dot.done { background: #35c759; color: #fff; }
+  .dot.next { background: #ffc93c; color: #4a3200; box-shadow: 0 0 0 3px #fff3c9; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 15px; }
+  th { color: #5d7570; font-size: 13px; font-weight: 700; padding: 4px 2px; }
+  td { padding: 7px 2px; text-align: center; font-weight: 700; border-top: 1px solid #ebe6d6; }
+  td.t { direction: ltr; font-size: 17px; font-weight: 800; }
+  tr.best td { background: #fff3c9; }
+  .bars { display: flex; align-items: flex-end; gap: 5px; height: 90px; direction: ltr; margin: 14px 0 4px; }
+  .bars div { flex: 1; background: #7cc4b1; border-radius: 6px 6px 0 0; min-height: 6px; }
+  .bars div.best { background: #ffc93c; }
+  .bars-lbl { display: flex; gap: 5px; direction: ltr; font-size: 12px; color: #5d7570; font-weight: 700; }
+  .bars-lbl span { flex: 1; text-align: center; }
+  .stat-line { text-align: center; font-size: 15px; font-weight: 800; color: #1f5f57; margin-top: 8px; line-height: 1.6; }
+
+  /* reading */
+  .timer-bar { position: sticky; top: 0; z-index: 20; background: #173f4a; margin: 0 -16px 14px; padding: 10px 16px 12px; box-shadow: 0 4px 0 rgba(0,0,0,.2); }
+  .timer-top { display: flex; align-items: center; justify-content: space-between; color: #d8f1e8; font-weight: 700; font-size: 14px; }
+  .timer-top button { background: none; border: none; color: #d8f1e8; font-size: 14px; font-weight: 700; cursor: pointer; text-decoration: underline; }
+  .clock { direction: ltr; text-align: center; color: #fff; font-size: 54px; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.1; }
+  .clock.paused { color: #ffc93c; animation: blink 1.2s steps(2) infinite; }
+  @keyframes blink { 50% { opacity: .45; } }
+  .timer-btns { display: flex; gap: 8px; margin-top: 6px; }
+  .timer-btns .big-btn { margin-top: 0; padding: 13px 6px; font-size: 18px; }
+  .story-wrap { position: relative; }
+  .story { background: #fffdf6; border-radius: 22px; padding: 20px 18px; box-shadow: 0 8px 0 rgba(0,0,0,.25); transition: filter .2s; }
+  .story h2 { text-align: center; font-size: 1.2em; margin-bottom: 12px; }
+  .story p { line-height: 1.95; margin-bottom: 14px; text-align: right; }
+  .story p:last-child { margin-bottom: 0; }
+  .story.covered { filter: blur(9px); pointer-events: none; user-select: none; }
+  .cover-msg { position: absolute; top: 60px; left: 0; right: 0; text-align: center; z-index: 5; pointer-events: none; }
+  .cover-msg span { display: inline-block; background: #fffdf6; border-radius: 16px; padding: 14px 20px; font-weight: 800; font-size: 18px; box-shadow: 0 5px 0 rgba(0,0,0,.2); line-height: 1.5; }
+  .font-row { display: flex; justify-content: center; gap: 8px; margin: 12px 0 0; }
+  .font-row button { background: rgba(255,255,255,.16); color: #fff; border: none; border-radius: 999px; padding: 7px 16px; font-weight: 800; font-size: 15px; cursor: pointer; }
+
+  /* questions */
+  .q-count { text-align: center; color: #5d7570; font-weight: 700; margin-bottom: 10px; }
+  .question { font-size: 21px; font-weight: 800; text-align: center; margin-bottom: 16px; line-height: 1.45; }
+  .answers { display: grid; gap: 10px; }
+  .ans { background: #eef6f3; border: 3px solid #cfe5de; border-radius: 14px; padding: 13px 14px; font-size: 17px; font-weight: 700; color: #1f3330;
+    cursor: pointer; text-align: right; line-height: 1.4; }
+  .ans.correct { background: #d3f8d8; border-color: #35c759; }
+  .ans.wrong { background: #ffd9d9; border-color: #ff5252; }
+  .ans:disabled { cursor: default; opacity: .92; }
+  .feedback { text-align: center; font-size: 17px; font-weight: 800; min-height: 26px; margin-top: 12px; }
+
+  .res-big { text-align: center; direction: ltr; font-size: 62px; font-weight: 800; color: #1f5f57; line-height: 1.1; }
+  .res-emoji { text-align: center; font-size: 60px; }
+  .version-tag { text-align: center; color: #d8f1e8; font-size: 13px; margin-top: 12px; }
+  .home-page-link { display: block; text-align: center; margin-top: 8px; color: #fff; font-size: 14px; font-weight: 700; }
+  .confetti { position: fixed; top: -12px; z-index: 50; font-size: 22px; animation: fall linear forwards; pointer-events: none; }
+  @keyframes fall { to { transform: translateY(110vh) rotate(720deg); } }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>📖 הסוד שמאחורי מדף הספרים</h1>
+    <p>משימת קריאה לכיתה ד׳ · קוראים 10 פעמים עם שעון עצר</p>
+  </header>
+
+  <!-- ===== MENU ===== -->
+  <div id="screen-menu">
+    <div class="card">
+      <div class="card-title">איך קוראים לך?</div>
+      <input class="name-in" id="nameIn" type="text" maxlength="30" placeholder="שם ושם משפחה" autocomplete="off">
+    </div>
+
+    <div class="card">
+      <div class="card-title" id="progressTitle"></div>
+      <div class="dots" id="dots"></div>
+      <button class="big-btn" id="startBtn" onclick="openReading()"></button>
+      <div class="hint" style="margin-top:10px">לוחצים התחלה, קוראים את כל הסיפור בקול, ולוחצים סיימתי.<br>אחרי כל קריאה עונים על 3 שאלות.</div>
+    </div>
+
+    <div class="card" id="resultsCard">
+      <div class="card-title">⏱️ התוצאות שלי</div>
+      <div id="resultsBody"></div>
+      <a class="big-btn wa" id="waBtn" target="_blank" rel="noopener">📲 לשלוח תוצאות בוואטסאפ</a>
+      <button class="big-btn secondary" onclick="copyResults()">📋 להעתיק את התוצאות</button>
+      <div class="hint" id="copyMsg" style="margin-top:8px"></div>
+      <button class="link-btn" id="undoBtn" onclick="undoLast()">מחיקת הקריאה האחרונה</button>
+      <button class="link-btn" onclick="resetAll()">התחלה מחדש (מוחק את כל התוצאות)</button>
+    </div>
+    <div class="version-tag" id="versionTag"></div>
+    <a class="home-page-link" href="../../../#d3">🏠 לכל התרגולים</a>
+  </div>
+
+  <!-- ===== READING ===== -->
+  <div id="screen-read" class="hidden">
+    <div class="timer-bar">
+      <div class="timer-top"><span id="readNum"></span><button onclick="cancelReading()">ביטול ✕</button></div>
+      <div class="clock" id="clock">0:00.0</div>
+      <div class="timer-btns" id="timerBtns"></div>
+    </div>
+    <div class="story-wrap">
+      <div class="cover-msg" id="coverMsg"><span id="coverTxt"></span></div>
+      <div class="story covered" id="story"></div>
+    </div>
+    <div class="font-row"><button onclick="fontStep(-1)">א −</button><button onclick="fontStep(1)">א +</button></div>
+  </div>
+
+  <!-- ===== QUESTIONS ===== -->
+  <div id="screen-quiz" class="hidden">
+    <div class="card">
+      <div class="q-count" id="quizCount"></div>
+      <div class="question" id="quizQ"></div>
+      <div class="answers" id="quizAnswers"></div>
+      <div class="feedback" id="quizFeedback"></div>
+      <button class="big-btn hidden" id="quizNext" onclick="nextQ()">הלאה ⬅️</button>
+    </div>
+  </div>
+
+  <!-- ===== ROUND RESULT ===== -->
+  <div id="screen-done" class="hidden">
+    <div class="card">
+      <div class="res-emoji" id="doneEmoji"></div>
+      <div class="card-title" id="doneTitle"></div>
+      <div class="res-big" id="doneTime"></div>
+      <div class="stat-line" id="doneStats"></div>
+      <button class="big-btn" id="doneBtn" onclick="goMenu()"></button>
+    </div>
+  </div>
+</div>
+
+<script>
+const VERSION = "גרסה 1 · עודכן 24.12.2026";
+const STORE_KEY = "readTask_secret-bookshelf";
+const TITLE = "הסוד שמאחורי מדף הספרים";
+const TOTAL = 10;
+const PARAS = [
+  "ביום שלישי אחר הצהריים נשארו מיה ואורי בספריית בית הספר כדי לעזור לרות הספרנית. בעוד שבוע עמדה להיפתח תערוכת ספרים ישנים, ורות ביקשה מהם לנגב אבק מן המדפים ולסדר את הספרים לפי שמות הסופרים. מיה אהבה את ריח הדפים הישנים, ואורי אהב לגלות ספרים שמעולם לא ראה. לפתע, מאחורי ספר עבה וכבד, הבחינה מיה במעטפה צהובה ומאובקת. היא משכה אותה בזהירות, כדי לא לקרוע את הנייר הישן, והניחה אותה על השולחן.",
+  "על המעטפה היה כתוב בכתב יד נאה: ״למי שימצא — לפתוח רק ביחד״. מיה ואורי הביטו זה בזה בהתרגשות. הם קראו לרות, ורק כאשר שלושתם עמדו סביב השולחן, פתחה מיה בזהירות את המעטפה. בתוכה הייתה מפה מצוירת של חצר בית הספר ופתק קצר: ״לפני חמישים שנה הטמנו כאן אוצר קטן. מי שיעקוב אחר הרמזים ויפעל בשיתוף פעולה, ימצא אותו. בהצלחה, תלמידי המחזור הראשון״.",
+  "הרמז הראשון הוביל אותם אל עץ התאנה הגדול שבפינת החצר. על המפה היה מצויר חץ קטן ומתחתיו המילים: ״חפשו היכן הצל נופל בצהריים״. אורי רצה לחפור מיד, אך מיה עצרה אותו ואמרה שכדאי תחילה להתבונן ולחשוב. הם סימנו בגיר את קצה הצל, מדדו שלושה צעדים מן הגזע, ושם מצאו אבן שטוחה ועליה חרוט כוכב.",
+  "מתחת לאבן לא היה אוצר, אלא קופסת פח קטנה. בתוכה נמצא מפתח חלוד ופתק נוסף: ״המפתח פותח דלת, אך לא כל דלת נראית לעין. חפשו את המקום שבו סיפורים מתחילים״. אורי התאכזב מעט, אך רות חייכה ואמרה שלפעמים הדרך אל האוצר חשובה לא פחות מן האוצר עצמו. שלושתם חזרו לספרייה והחלו לחפש בין המדפים. בדרך ניסו לנחש מה מסתתר מאחורי הדלת, אך איש מהם לא הצליח לדמיין את מה שימצאו.",
+  "מיה חשבה על המילים ״מקום שבו סיפורים מתחילים״. היא ניגשה למדף ספרי ההרפתקאות, ואורי בדק את פינת הקריאה. לבסוף הבחינה רות בדלת עץ קטנה מאחורי וילון, דלת ששימשה בעבר לאחסון ספרים פגומים. המפתח החלוד התאים בדיוק למנעול. כאשר פתחו את הדלת, גילו חדרון צר ובו ארגז עץ, צילומים ישנים ומחברת עבה.",
+  "במחברת כתבו תלמידי המחזור הראשון על שנתם הראשונה בבית הספר: על הכיתה הקטנה, על הגינה ששתלו ועל ההצגה שהעלו באולם. לצד המחברת היו מכתבים, ציורים ודגל כיתה רקום. לא היו שם זהב או תכשיטים, אך מיה הרגישה שמצאו משהו יקר באמת — זיכרונות של ילדים שחיו ולמדו באותו מקום חמישים שנה לפניהם.",
+  "רות הציעה להציג את המחברת, הצילומים והדגל בתערוכת הספרים הישנים. מיה ואורי הכינו שלט גדול: ״האוצר שמצאנו״, וכתבו הסבר על המפה ועל הרמזים. ביום הפתיחה הגיעו תלמידים, מורים והורים, ואפילו שניים מתלמידי המחזור הראשון, שכבר היו סבים. הם התרגשו לראות את כתב ידם וסיפרו לילדים כיצד נראה בית הספר בימים ההם.",
+  "בסוף היום אמר אורי: ״בהתחלה חשבתי שאוצר חייב לנצוץ״. מיה חייכה והשיבה: ״וגילינו שאוצר יכול להיות גם סיפור שמחבר בין אנשים״. רות הניחה את המפה במסגרת ותלתה אותה בכניסה לספרייה. מתחתיה כתבה: ״לכל מי שימצא — לפתוח רק ביחד״. מאז, בכל פעם שמיה ואורי נכנסו לספרייה, הם הביטו במפה וזכרו שסקרנות, סבלנות ועבודת צוות יכולות לפתוח גם את הדלתות הנסתרות ביותר.",
+];
+const WORD_COUNT = PARAS.join(" ").split(/\s+/).filter(w => /[א-ת]/.test(w)).length;
+const QUESTIONS = [
+  ["באיזה יום נשארו מיה ואורי בספרייה?", ["ביום שלישי אחר הצהריים", "ביום ראשון בבוקר", "ביום שישי בצהריים", "ביום חמישי בערב"]],
+  ["מי היא רות?", ["הספרנית של בית הספר", "מנהלת בית הספר", "המורה של מיה ואורי", "אמא של מיה"]],
+  ["מה מצאה מיה מאחורי ספר עבה וכבד?", ["מעטפה צהובה ומאובקת", "מפתח חלוד", "מחברת עבה", "קופסת פח קטנה"]],
+
+  ["מה עמד להיפתח בספרייה בעוד שבוע?", ["תערוכת ספרים ישנים", "יריד של ספרים חדשים", "פינת קריאה חדשה", "הצגה של תלמידים"]],
+  ["מה ביקשה רות ממיה ומאורי לעשות?", ["לנגב אבק מהמדפים ולסדר ספרים לפי שמות הסופרים", "לקרוא סיפור לילדי כיתה א׳", "להעביר ספרים פגומים למחסן", "לצייר מפה של חצר בית הספר"]],
+  ["מה היה כתוב על המעטפה?", ["״למי שימצא — לפתוח רק ביחד״", "״סודי — אסור לפתוח״", "״להחזיר לספרנית״", "״לפתוח בעוד חמישים שנה״"]],
+
+  ["מה אהבה מיה בספרייה?", ["את ריח הדפים הישנים", "את השקט", "לנגב אבק מהמדפים", "לסדר ספרים לפי צבעים"]],
+  ["מה אהב אורי?", ["לגלות ספרים שמעולם לא ראה", "לקרוא ספרי הרפתקאות בלבד", "לחפור בחצר", "לצייר מפות"]],
+  ["מה היה בתוך המעטפה?", ["מפה מצוירת של חצר בית הספר ופתק קצר", "מפתח חלוד ומכתב", "צילומים ישנים", "דגל כיתה רקום"]],
+
+  ["מי כתב את הפתק שהיה במעטפה?", ["תלמידי המחזור הראשון", "רות הספרנית", "מנהל בית הספר", "ההורים של מיה"]],
+  ["לפני כמה שנים הוטמן האוצר?", ["חמישים שנה", "עשר שנים", "מאה שנה", "עשרים שנה"]],
+  ["לאן הוביל הרמז הראשון?", ["אל עץ התאנה הגדול שבפינת החצר", "אל שער בית הספר", "אל פינת הקריאה", "אל האולם"]],
+
+  ["מה היה כתוב על המפה מתחת לחץ הקטן?", ["״חפשו היכן הצל נופל בצהריים״", "״חפרו מתחת לעץ״", "״לכו עשרה צעדים ימינה״", "״חפשו את האבן הגדולה״"]],
+  ["מה רצה אורי לעשות מיד כשהגיעו לעץ?", ["לחפור", "לטפס על העץ", "לקרוא לחברים", "לחזור לספרייה"]],
+  ["מה אמרה מיה לאורי ליד העץ?", ["שכדאי תחילה להתבונן ולחשוב", "שצריך לחפור מהר", "שכדאי לחכות לרות", "שעדיף לוותר על החיפוש"]],
+
+  ["כמה צעדים מדדו הילדים מן הגזע?", ["שלושה", "חמישה", "עשרה", "שבעה"]],
+  ["מה היה חרוט על האבן השטוחה?", ["כוכב", "חץ", "מפתח", "לב"]],
+  ["מה היה מתחת לאבן?", ["קופסת פח קטנה", "ארגז עץ", "מעטפה צהובה", "אוצר של זהב"]],
+
+  ["מה היה בתוך קופסת הפח?", ["מפתח חלוד ופתק נוסף", "מטבעות זהב", "מפה חדשה", "צילומים ישנים"]],
+  ["מה אמרה רות כשאורי התאכזב?", ["שלפעמים הדרך אל האוצר חשובה לא פחות מן האוצר עצמו", "שאין בכלל אוצר", "שהאוצר נמצא מתחת לעץ", "שצריך לחפש מהר יותר"]],
+  ["מהו ״המקום שבו סיפורים מתחילים״?", ["הספרייה", "חצר בית הספר", "האולם", "הכיתה הקטנה"]],
+
+  ["מי הבחין בדלת העץ הקטנה?", ["רות", "מיה", "אורי", "אחד הסבים"]],
+  ["היכן הייתה דלת העץ הקטנה?", ["מאחורי וילון", "מאחורי מדף ספרי ההרפתקאות", "בפינת הקריאה", "ליד עץ התאנה"]],
+  ["למה שימשה הדלת בעבר?", ["לאחסון ספרים פגומים", "לכניסה לספרייה", "לחדר של הספרנית", "לשמירת מפות"]],
+
+  ["מה גילו הילדים ורות בחדרון הצר?", ["ארגז עץ, צילומים ישנים ומחברת עבה", "זהב ותכשיטים", "ספרים חדשים", "מפה ומפתח"]],
+  ["על מה כתבו תלמידי המחזור הראשון במחברת?", ["על שנתם הראשונה בבית הספר", "על האוצר שהטמינו", "על הספרים שאהבו", "על טיול שנתי"]],
+  ["מה היה האוצר האמיתי, לפי מה שהרגישה מיה?", ["זיכרונות של ילדים שלמדו באותו מקום", "זהב ותכשיטים", "ספרים ישנים ויקרים", "המפתח החלוד"]],
+
+  ["מה כתבו מיה ואורי על השלט הגדול?", ["״האוצר שמצאנו״", "״אסור לגעת״", "״תערוכת ספרים ישנים״", "״לפתוח רק ביחד״"]],
+  ["מי הגיעו ליום הפתיחה, מלבד תלמידים, מורים והורים?", ["שניים מתלמידי המחזור הראשון, שכבר היו סבים", "סופר מפורסם", "ראש העיר", "ילדים מבית ספר אחר"]],
+  ["מה זכרו מיה ואורי בכל פעם שהביטו במפה?", ["שסקרנות, סבלנות ועבודת צוות יכולות לפתוח גם דלתות נסתרות", "שאוצר חייב לנצוץ", "שאסור לפתוח מעטפות ישנות", "שצריך תמיד לחפור מהר"]],
+];
+
+const $ = id => document.getElementById(id);
+function shuffle(arr) { const a = [...arr]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+const store = (() => { try { return JSON.parse(localStorage.getItem(STORE_KEY) || "{}"); } catch (e) { return {}; } })();
+store.results = store.results || []; store.name = store.name || ""; store.font = store.font || 19;
+function save() {
+  store.summary = { done: Math.min(store.results.length, TOTAL), total: TOTAL };
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(store)); } catch (e) {}
+}
+const fmt = ms => { const s = Math.round(ms / 1000); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); };
+const fmtLive = ms => { const t = Math.floor(ms / 100); return Math.floor(t / 600) + ":" + String(Math.floor(t / 10) % 60).padStart(2, "0") + "." + (t % 10); };
+const wpm = ms => Math.round(WORD_COUNT / (ms / 60000));
+const secWord = n => n === 1 ? "שנייה אחת" : n + " שניות";
+
+let audioCtx;
+function beep(freq, dur = .15, type = "sine", gain = .15) {
+  try {
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = type; o.frequency.value = freq;
+    g.gain.value = gain; g.gain.exponentialRampToValueAtTime(.001, audioCtx.currentTime + dur);
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(); o.stop(audioCtx.currentTime + dur);
+  } catch (e) {}
+}
+const sndGood = () => { beep(660, .1); setTimeout(() => beep(880, .15), 90); };
+const sndBad = () => beep(180, .28, "sawtooth", .08);
+function confetti(n = 30) {
+  const emojis = ["📖","⭐","🗝️","🗺️","🎉","✨","📚"];
+  for (let i = 0; i < n; i++) {
+    const el = document.createElement("div");
+    el.className = "confetti"; el.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+    el.style.left = Math.random() * 100 + "vw"; el.style.fontSize = (20 + Math.random() * 16) + "px";
+    el.style.animationDuration = (2.5 + Math.random() * 2.5) + "s"; el.style.animationDelay = Math.random() * 0.6 + "s";
+    document.body.appendChild(el); setTimeout(() => el.remove(), 6500);
+  }
+}
+
+const screens = ["menu", "read", "quiz", "done"];
+function show(name) {
+  screens.forEach(s => $("screen-" + s).classList.toggle("hidden", s !== name));
+  document.body.classList.toggle("playing", name !== "menu");
+  window.scrollTo({ top: 0 });
+}
+
+/* ================= MENU ================= */
+function bestIdx() { let b = -1; store.results.forEach((r, i) => { if (b < 0 || r.ms < store.results[b].ms) b = i; }); return b; }
+function renderMenu() {
+  const n = store.results.length, done = n >= TOTAL;
+  $("nameIn").value = store.name;
+  $("progressTitle").textContent = done ? "🏆 סיימת את כל 10 הקריאות!" : n === 0 ? "מתחילים!" : `קראת ${n} מתוך ${TOTAL} פעמים`;
+  $("dots").innerHTML = Array.from({ length: TOTAL }, (_, i) => `<span class="dot${i < n ? " done" : i === n ? " next" : ""}">${i < n ? "✓" : i + 1}</span>`).join("");
+  $("startBtn").textContent = done ? "📖 קריאה נוספת (מעבר ל-10)" : `📖 להתחיל קריאה מספר ${n + 1}`;
+  $("startBtn").className = "big-btn" + (done ? " secondary" : "");
+  $("resultsCard").classList.toggle("hidden", n === 0);
+  if (n) {
+    const b = bestIdx(), max = Math.max(...store.results.map(r => r.ms));
+    const qTot = store.results.reduce((s, r) => s + (r.q || 0), 0), qMax = store.results.filter(r => r.q != null).length * 3;
+    $("resultsBody").innerHTML = `<table><tr><th>קריאה</th><th>זמן</th><th>מילים בדקה</th><th>שאלות</th></tr>` +
+      store.results.map((r, i) => `<tr class="${i === b && n > 1 ? "best" : ""}"><td>${i + 1}${i === b && n > 1 ? " ⭐" : ""}</td><td class="t">${fmt(r.ms)}</td><td>${wpm(r.ms)}</td><td>${r.q == null ? "—" : r.q + "/3"}</td></tr>`).join("") + `</table>` +
+      (n > 1 ? `<div class="bars">${store.results.map((r, i) => `<div class="${i === b ? "best" : ""}" style="height:${Math.round(r.ms / max * 100)}%"></div>`).join("")}</div>
+        <div class="bars-lbl">${store.results.map((_, i) => `<span>${i + 1}</span>`).join("")}</div>` : "") +
+      `<div class="stat-line">${n > 1 ? `⭐ הכי מהיר: <span class="ltr">${fmt(store.results[b].ms)}</span> (קריאה ${b + 1})<br>` : ""}${improveLine()}${qMax ? `❓ שאלות הבנה: ${qTot} מתוך ${qMax}` : ""}</div>`;
+    $("waBtn").href = "https://wa.me/?text=" + encodeURIComponent(buildMessage());
+    $("waBtn").textContent = done ? "📲 לשלוח תוצאות בוואטסאפ" : `📲 לשלוח בוואטסאפ (${n} מתוך ${TOTAL})`;
+  }
+  $("versionTag").textContent = VERSION + " · " + WORD_COUNT + " מילים בסיפור";
+}
+function improveLine() {
+  const r = store.results; if (r.length < 2) return "";
+  const d = Math.round((r[0].ms - r[r.length - 1].ms) / 1000);
+  return d > 0 ? `📈 מהקריאה הראשונה לאחרונה: מהיר יותר ב-${secWord(d)}<br>` : "";
+}
+function buildMessage() {
+  const r = store.results, b = bestIdx();
+  const qTot = r.reduce((s, x) => s + (x.q || 0), 0), qMax = r.filter(x => x.q != null).length * 3;
+  const d = r.length > 1 ? Math.round((r[0].ms - r[r.length - 1].ms) / 1000) : 0;
+  const date = new Date(r[r.length - 1].at);
+  return [
+    `📖 משימת קריאה: ${TITLE}`,
+    store.name ? `שם: ${store.name}` : null,
+    `תאריך: ${date.getDate()}.${date.getMonth() + 1}.${date.getFullYear()}`,
+    `קריאות: ${r.length} מתוך ${TOTAL}`,
+    "",
+    ...r.map((x, i) => `קריאה ${i + 1}: ${fmt(x.ms)} דקות · ${wpm(x.ms)} מילים בדקה · שאלות ${x.q == null ? "לא נענו" : x.q + "/3"}`),
+    "",
+    r.length > 1 ? `⭐ הכי מהיר: ${fmt(r[b].ms)} (קריאה ${b + 1})` : null,
+    d > 0 ? `📈 שיפור מהקריאה הראשונה לאחרונה: ${secWord(d)}` : null,
+    qMax ? `❓ שאלות הבנה: ${qTot} מתוך ${qMax}` : null,
+  ].filter(x => x !== null).join("\n");
+}
+async function copyResults() {
+  const msg = buildMessage();
+  try { await navigator.clipboard.writeText(msg); $("copyMsg").textContent = "✅ הועתק! אפשר להדביק בכל מקום"; }
+  catch (e) { $("copyMsg").textContent = "לא הצלחנו להעתיק. אפשר לשלוח דרך כפתור הוואטסאפ"; }
+  setTimeout(() => $("copyMsg").textContent = "", 3500);
+}
+function undoLast() {
+  if (!store.results.length || !confirm("למחוק את הקריאה האחרונה?")) return;
+  store.results.pop(); save(); renderMenu();
+}
+function resetAll() {
+  if (!confirm("למחוק את כל התוצאות ולהתחיל מחדש?")) return;
+  store.results = []; save(); renderMenu();
+}
+$("nameIn").addEventListener("input", e => { store.name = e.target.value.trim(); save(); if (store.results.length) $("waBtn").href = "https://wa.me/?text=" + encodeURIComponent(buildMessage()); });
+function goMenu() { renderMenu(); show("menu"); }
+
+/* ================= STOPWATCH ================= */
+let tState = "idle", tAcc = 0, tStart = 0, tTick = null, wakeLock = null;
+const elapsed = () => tAcc + (tState === "run" ? performance.now() - tStart : 0);
+async function keepAwake(on) {
+  try {
+    if (on && "wakeLock" in navigator) wakeLock = await navigator.wakeLock.request("screen");
+    else if (!on && wakeLock) { await wakeLock.release(); wakeLock = null; }
+  } catch (e) {}
+}
+function openReading() {
+  tState = "idle"; tAcc = 0;
+  $("readNum").textContent = `קריאה מספר ${store.results.length + 1}`;
+  $("story").innerHTML = `<h2>${TITLE}</h2>` + PARAS.map(p => `<p>${p}</p>`).join("");
+  $("story").style.fontSize = store.font + "px";
+  renderTimer(); show("read");
+}
+function renderTimer() {
+  $("clock").textContent = fmtLive(elapsed());
+  $("clock").classList.toggle("paused", tState === "pause");
+  const covered = tState !== "run";
+  $("story").classList.toggle("covered", covered);
+  $("coverMsg").classList.toggle("hidden", !covered);
+  $("coverTxt").innerHTML = tState === "pause" ? "⏸️ השעון בהשהייה<br>לחצו המשך כדי לחזור לקרוא" : "לחצו על התחלה<br>והסיפור יופיע";
+  $("timerBtns").innerHTML = tState === "idle" ? `<button class="big-btn" onclick="tStartRun()">▶️ התחלה</button>`
+    : tState === "run" ? `<button class="big-btn secondary" onclick="tPause()">⏸️ השהייה</button><button class="big-btn stop" onclick="tStop()">⏹️ סיימתי</button>`
+    : `<button class="big-btn" onclick="tStartRun()">▶️ המשך</button><button class="big-btn stop" onclick="tStop()">⏹️ סיימתי</button>`;
+}
+function tStartRun() {
+  tStart = performance.now(); tState = "run"; beep(660, .08);
+  clearInterval(tTick); tTick = setInterval(() => { $("clock").textContent = fmtLive(elapsed()); }, 100);
+  keepAwake(true); renderTimer();
+}
+function tPause() {
+  tAcc = elapsed(); tState = "pause"; clearInterval(tTick); keepAwake(false); beep(440, .08); renderTimer();
+}
+function tStop() {
+  const ms = elapsed();
+  if (ms < 20000 && !confirm(`עברו רק ${secWord(Math.round(ms / 1000))}. לשמור את התוצאה?`)) return;
+  clearInterval(tTick); keepAwake(false); tState = "idle";
+  store.results.push({ ms: Math.round(ms), q: null, at: new Date().toISOString() });
+  save(); sndGood(); startQuestions();
+}
+function cancelReading() {
+  if (tState !== "idle" && !confirm("לבטל את הקריאה הזאת בלי לשמור?")) return;
+  clearInterval(tTick); keepAwake(false); tState = "idle"; goMenu();
+}
+function fontStep(d) { store.font = Math.max(15, Math.min(28, store.font + d * 2)); save(); $("story").style.fontSize = store.font + "px"; }
+
+/* ================= QUESTIONS ================= */
+let qs = [], qIdx = 0, qCorrect = 0;
+function startQuestions() {
+  const round = (store.results.length - 1) % TOTAL;
+  qs = QUESTIONS.slice(round * 3, round * 3 + 3).map(([q, a]) => ({ q, correct: a[0], opts: shuffle(a) }));
+  qIdx = 0; qCorrect = 0; show("quiz"); renderQ();
+}
+function renderQ() {
+  const item = qs[qIdx];
+  $("quizCount").textContent = `שאלה ${qIdx + 1} מתוך 3 · בלי להציץ בסיפור 😉`;
+  $("quizQ").textContent = item.q;
+  $("quizFeedback").textContent = ""; $("quizNext").classList.add("hidden");
+  $("quizAnswers").innerHTML = "";
+  item.opts.forEach(o => {
+    const b = document.createElement("button");
+    b.className = "ans"; b.textContent = o;
+    b.onclick = () => {
+      [...$("quizAnswers").children].forEach(x => { x.disabled = true; if (x.textContent === item.correct) x.classList.add("correct"); });
+      if (o === item.correct) { qCorrect++; sndGood(); $("quizFeedback").textContent = "✅ נכון!"; }
+      else { b.classList.add("wrong"); sndBad(); $("quizFeedback").textContent = "❌ התשובה הנכונה מסומנת בירוק"; }
+      $("quizNext").classList.remove("hidden");
+    };
+    $("quizAnswers").appendChild(b);
+  });
+}
+function nextQ() {
+  qIdx++;
+  if (qIdx < qs.length) { renderQ(); return; }
+  const r = store.results, last = r[r.length - 1];
+  last.q = qCorrect; save();
+  const n = r.length, prev = n > 1 ? r[n - 2] : null, isBest = n > 1 && r.every((x, i) => i === n - 1 || x.ms > last.ms);
+  const d = prev ? Math.round((prev.ms - last.ms) / 1000) : 0;
+  $("doneEmoji").textContent = n >= TOTAL && n % TOTAL === 0 ? "🏆" : isBest ? "⭐" : "👏";
+  $("doneTitle").textContent = n === TOTAL ? "סיימת את כל 10 הקריאות!" : `קריאה מספר ${n} נשמרה`;
+  $("doneTime").textContent = fmt(last.ms);
+  $("doneStats").innerHTML = `${wpm(last.ms)} מילים בדקה · שאלות ${qCorrect}/3<br>` +
+    (isBest ? "⭐ זו הקריאה הכי מהירה שלך!" : d > 0 ? `מהיר יותר ב-${secWord(d)} מהפעם הקודמת` : d < 0 ? `לאט יותר ב-${secWord(-d)} מהפעם הקודמת. לא נורא!` : prev ? "בדיוק כמו בפעם הקודמת" : "זו נקודת ההתחלה. בפעם הבאה ננסה לשפר!");
+  $("doneBtn").textContent = n === TOTAL ? "📲 לתוצאות ולשליחה בוואטסאפ" : "לתוצאות שלי ⬅️";
+  show("done");
+  if (n === TOTAL) confetti(60); else if (isBest) confetti(22);
+}
+
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && tState === "run") keepAwake(true); });
+save(); renderMenu();
+</script>
+</body>
+</html>
