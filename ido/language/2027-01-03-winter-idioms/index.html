@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🌧️ ביטויים ופתגמים לחורף — חזרה לבוחן</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  button { font-family: inherit; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+  body {
+    font-family: "Rubik", "Arial Hebrew", "Segoe UI", Arial, sans-serif;
+    background: linear-gradient(180deg, #6f8dff 0%, #4a68e8 45%, #2c3f9e 100%);
+    min-height: 100vh; color: #1b2550; overflow-x: hidden;
+  }
+  .drop { position: fixed; top: -20px; color: #fff; opacity: .5; animation: rain linear infinite; z-index: 0; pointer-events: none; }
+  @keyframes rain { to { transform: translateY(110vh); } }
+  .container { position: relative; z-index: 1; max-width: 680px; margin: 0 auto; padding: 20px 16px 120px; }
+  header { text-align: center; margin-bottom: 16px; }
+  header h1 { color: #fff; font-size: clamp(26px, 6.6vw, 40px); text-shadow: 0 3px 0 rgba(0,0,0,.25); line-height: 1.25; }
+  header p { color: #e3e9ff; font-size: 16px; margin-top: 6px; font-weight: 600; line-height: 1.5; }
+  body.playing header { display: none; }
+  body.playing .scorebar { margin-top: 40px; }
+
+  .scorebar { display: flex; justify-content: center; gap: 10px; margin: 12px 0 18px; flex-wrap: wrap; }
+  .chip { background: #fbfcff; border-radius: 999px; padding: 8px 16px; font-weight: 700; font-size: 16px;
+    box-shadow: 0 3px 0 rgba(0,0,0,.2); display: flex; align-items: center; gap: 6px; }
+  .card { background: #fbfcff; border-radius: 22px; padding: 20px; box-shadow: 0 8px 0 rgba(0,0,0,.22); margin-bottom: 16px; animation: pop .25s ease; }
+  @keyframes pop { from { transform: scale(.96); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  .card-title { font-weight: 800; font-size: 18px; margin-bottom: 12px; text-align: center; }
+
+  .menu-btn { display: flex; align-items: center; gap: 14px; width: 100%; text-align: right; background: #fff; border: 3px solid transparent;
+    border-radius: 18px; padding: 14px 16px; margin-bottom: 10px; font-size: 18px; font-weight: 700; color: #1b2550; cursor: pointer;
+    box-shadow: 0 5px 0 rgba(30,40,110,.18); transition: transform .12s, border-color .12s; }
+  .menu-btn:last-child { margin-bottom: 0; }
+  .menu-btn:hover { transform: translateY(-2px); border-color: #ffc93c; }
+  .menu-btn:active { transform: translateY(2px); box-shadow: 0 2px 0 rgba(30,40,110,.18); }
+  .menu-btn .emoji { font-size: 32px; }
+  .menu-btn small { display: block; font-weight: 400; color: #5a6591; font-size: 14px; margin-top: 2px; }
+
+  .big-btn { display: block; width: 100%; background: linear-gradient(180deg, #ffd65c, #ffb81f); color: #4a3200; border: none; border-radius: 16px;
+    padding: 15px; font-size: 19px; font-weight: 800; cursor: pointer; box-shadow: 0 5px 0 #c98a08; margin-top: 10px; }
+  .big-btn:active { transform: translateY(2px); box-shadow: 0 2px 0 #c98a08; }
+  .big-btn.secondary { background: #e6ebff; color: #2c3f9e; box-shadow: 0 5px 0 #bcc7f2; }
+  .mini-btn { background: #e6ebff; color: #2c3f9e; border: none; border-radius: 999px; padding: 9px 16px; font-size: 15px; font-weight: 800; cursor: pointer; }
+  .link-btn { display: block; margin: 10px auto 0; background: none; border: none; color: #8d98c4; font-size: 13px; cursor: pointer; text-decoration: underline; }
+
+  .q-count { text-align: center; color: #5a6591; font-weight: 700; margin-bottom: 10px; }
+  .q-kind { text-align: center; color: #5a6591; font-size: 15px; font-weight: 600; margin-bottom: 8px; }
+  .prompt { text-align: center; font-size: clamp(21px, 6vw, 28px); font-weight: 800; margin: 0 0 16px; line-height: 1.45; }
+  .prompt.idiom { color: #2c3f9e; font-size: clamp(26px, 7.5vw, 36px); }
+  .blank { display: inline-block; width: 64px; height: 5px; background: #ffb81f; border-radius: 3px; vertical-align: baseline; margin: 0 5px; }
+  .answers { display: grid; gap: 10px; }
+  .answers.two { grid-template-columns: 1fr 1fr; }
+  .ans { background: #eef1ff; border: 3px solid #d5dcfa; border-radius: 14px; padding: 13px 14px; font-size: 17px; font-weight: 700; color: #1b2550;
+    cursor: pointer; text-align: right; line-height: 1.4; }
+  .answers.two .ans { text-align: center; font-size: 19px; }
+  .ans.correct { background: #d3f8d8; border-color: #35c759; }
+  .ans.wrong { background: #ffd9d9; border-color: #ff5252; }
+  .ans.picked { border-color: #ffb81f; background: #fff5d6; }
+  .ans:disabled { cursor: default; opacity: .93; }
+  .feedback { text-align: center; font-size: 16px; font-weight: 700; min-height: 26px; margin-top: 12px; line-height: 1.55; }
+  .feedback small { display: block; font-weight: 400; color: #5a6591; font-size: 15px; }
+
+  .idi { background: #fff; border: 2px solid #dfe5fb; border-radius: 14px; padding: 11px 14px; margin-bottom: 8px; }
+  .idi-t { font-weight: 800; font-size: 18px; color: #2c3f9e; display: flex; justify-content: space-between; gap: 8px; }
+  .idi-m { font-size: 15.5px; line-height: 1.5; margin-top: 3px; }
+  .idi-st { font-size: 13px; white-space: nowrap; }
+  .idi-st span { opacity: .2; filter: grayscale(1); }
+  .idi-st span.on { opacity: 1; filter: none; }
+  .hint { text-align: center; color: #5a6591; font-size: 13.5px; margin-top: 8px; }
+
+  .fc { text-align: center; min-height: 230px; display: flex; flex-direction: column; justify-content: center; }
+  .fc-emoji { font-size: 58px; min-height: 66px; }
+  .fc-t { font-size: clamp(26px, 7.5vw, 36px); font-weight: 800; color: #2c3f9e; line-height: 1.3; }
+  .fc-m { font-size: 19px; font-weight: 700; margin-top: 12px; min-height: 60px; line-height: 1.5; }
+  .fc-nav { display: flex; align-items: center; justify-content: space-between; margin-top: 12px; font-weight: 700; color: #5a6591; }
+
+  .memory-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 9px; }
+  @media (max-width: 520px) { .memory-grid { grid-template-columns: repeat(3, 1fr); } }
+  .mem-card { aspect-ratio: 1; perspective: 600px; cursor: pointer; border: none; background: none; padding: 0; }
+  .mem-inner { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; transition: transform .4s; }
+  .mem-card.flipped .mem-inner { transform: rotateY(180deg); }
+  .mem-face { position: absolute; inset: 0; backface-visibility: hidden; border-radius: 14px; padding: 4px; display: flex; align-items: center;
+    justify-content: center; text-align: center; font-weight: 800; line-height: 1.25; }
+  .mem-back { background: linear-gradient(135deg, #4a68e8, #2c3f9e); color: #fff; font-size: 30px; }
+  .mem-front { background: #fff; border: 3px solid #ffc93c; transform: rotateY(180deg); font-size: 12.5px; color: #1b2550; overflow: hidden; }
+  .mem-card.t .mem-front { background: #eef1ff; color: #2c3f9e; font-size: 14.5px; }
+  .mem-card.matched .mem-front { background: #d3f8d8; border-color: #35c759; }
+
+  .cov-row { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; font-size: 14.5px; font-weight: 700; }
+  .cov-row .lbl { width: 108px; }
+  .cov-bar { flex: 1; height: 13px; background: #dfe5fb; border-radius: 999px; overflow: hidden; }
+  .cov-bar > div { height: 100%; background: linear-gradient(90deg, #35c759, #9be15d); border-radius: 999px; width: 0; transition: width .5s; }
+  .cov-pct { width: 46px; text-align: left; color: #5a6591; }
+  .cov-total { text-align: center; margin-top: 6px; font-size: 15px; font-weight: 800; color: #156b2a; }
+  .stat-line { text-align: center; margin-top: 6px; font-size: 14.5px; font-weight: 800; color: #8a5a00; }
+  .version-tag { text-align: center; color: #e3e9ff; font-size: 13px; margin-top: 12px; }
+  .home-page-link { display: block; text-align: center; margin-top: 8px; color: #fff; font-size: 14px; font-weight: 700; }
+
+  .result-card { text-align: center; }
+  .result-card .big-emoji { font-size: 72px; display: block; margin-bottom: 6px; }
+  .result-card h2 { font-size: 25px; margin-bottom: 8px; }
+  .result-card p { color: #5a6591; font-size: 17px; margin-bottom: 12px; line-height: 1.5; }
+  .stars { font-size: 34px; letter-spacing: 6px; margin-bottom: 8px; }
+  .grade { font-size: 68px; font-weight: 800; line-height: 1.1; color: #2c3f9e; }
+  .ex-miss { background: #fff1f1; border-radius: 12px; padding: 9px 12px; margin: 7px 0; font-size: 15.5px; font-weight: 700; text-align: right; line-height: 1.6; }
+  .ex-miss s { color: #b23b3b; } .ex-miss b { color: #156b2a; }
+
+  .confetti { position: fixed; top: -12px; z-index: 50; font-size: 22px; animation: fall linear forwards; pointer-events: none; }
+  @keyframes fall { to { transform: translateY(110vh) rotate(720deg); } }
+  .party-backdrop { position: fixed; inset: 0; background: rgba(15,20,70,.7); z-index: 40; }
+  .party-overlay { position: fixed; inset: 0; z-index: 60; display: flex; align-items: center; justify-content: center; padding: 18px; }
+  .party-card { background: #fbfcff; border-radius: 26px; padding: 26px 22px; max-width: 420px; width: 100%; text-align: center; box-shadow: 0 10px 0 rgba(0,0,0,.3); }
+  .party-card .big-emoji { font-size: 84px; display: block; }
+  .party-card h2 { font-size: 24px; margin: 8px 0; }
+  .party-card p { font-size: 16px; line-height: 1.5; margin-bottom: 12px; color: #5a6591; }
+  .home-link { position: absolute; top: 12px; right: 12px; z-index: 10; background: #fbfcff; border: none; border-radius: 999px; padding: 10px 14px;
+    font-weight: 800; font-size: 14px; cursor: pointer; box-shadow: 0 4px 0 rgba(0,0,0,.25); color: #1b2550; }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+<button class="home-link hidden" id="homeBtn" onclick="goHome()">☔ תפריט</button>
+<div class="container">
+  <header>
+    <h1>🌧️ ביטויים ופתגמים לחורף</h1>
+    <p id="headerSub"></p>
+  </header>
+  <div class="scorebar">
+    <div class="chip">⭐ ניקוד: <span id="totalScore">0</span></div>
+    <div class="chip">🔥 רצף: <span id="streak">0</span></div>
+  </div>
+
+  <div id="screen-menu">
+    <div class="card">
+      <div class="card-title">📚 לומדים</div>
+      <button class="menu-btn" onclick="openBoard()"><span class="emoji">📋</span><span>כל הביטויים<small>18 הביטויים עם הפירוש שלהם</small></span></button>
+      <button class="menu-btn" onclick="openCards()"><span class="emoji">🃏</span><span>כרטיסיות<small>קוראים ביטוי, מנחשים את הפירוש והופכים</small></span></button>
+    </div>
+    <div class="card">
+      <div class="card-title">🎮 מתרגלים</div>
+      <button class="menu-btn" onclick="startQuiz('meaning')"><span class="emoji">🎯</span><span>מה הפירוש?<small>מתאימים ביטוי לפירוש, ולהפך</small></span></button>
+      <button class="menu-btn" onclick="startQuiz('complete')"><span class="emoji">✍️</span><span>משלימים את הביטוי<small>איזו מילה חסרה?</small></span></button>
+      <button class="menu-btn" onclick="startQuiz('use')"><span class="emoji">💬</span><span>איזה ביטוי מתאים?<small>קוראים מצב ובוחרים את הביטוי שמתאים לו</small></span></button>
+      <button class="menu-btn" onclick="startMemory()"><span class="emoji">🧠</span><span>זיכרון<small>זוגות של ביטוי ופירוש</small></span></button>
+      <button class="menu-btn" onclick="startExam()"><span class="emoji">🎓</span><span>בוחן מסכם<small>18 שאלות, אחת על כל ביטוי, וציון בסוף</small></span></button>
+    </div>
+    <div class="card">
+      <div class="card-title">📊 מה אני כבר יודע/ת?</div>
+      <div class="cov-row"><span class="lbl">🎯 פירוש</span><div class="cov-bar"><div id="covM"></div></div><span class="cov-pct" id="covMt"></span></div>
+      <div class="cov-row"><span class="lbl">✍️ השלמה</span><div class="cov-bar"><div id="covC"></div></div><span class="cov-pct" id="covCt"></span></div>
+      <div class="cov-row"><span class="lbl">💬 שימוש</span><div class="cov-bar"><div id="covU"></div></div><span class="cov-pct" id="covUt"></span></div>
+      <div class="cov-total" id="covTotal"></div>
+      <div class="stat-line hidden" id="examLine"></div>
+      <button class="link-btn" onclick="resetProgress()">איפוס התקדמות</button>
+    </div>
+    <div class="version-tag" id="versionTag"></div>
+    <a class="home-page-link" href="../../../#h1">🏠 לכל התרגולים</a>
+  </div>
+
+  <div id="screen-board" class="hidden">
+    <div class="card">
+      <div class="card-title">📋 כל הביטויים</div>
+      <div id="boardList"></div>
+      <div class="hint">🎯 יודעים את הפירוש · ✍️ השלמנו נכון · 💬 התאמנו למצב</div>
+    </div>
+  </div>
+
+  <div id="screen-cards" class="hidden">
+    <div class="card">
+      <div class="fc">
+        <div class="fc-emoji" id="fcEmoji"></div>
+        <div class="fc-t" id="fcT"></div>
+        <div class="fc-m" id="fcM"></div>
+      </div>
+      <button class="big-btn" id="fcFlip" onclick="flipCard()"></button>
+      <div class="fc-nav">
+        <button class="mini-btn" onclick="stepCard(-1)">➡️ הקודם</button><span id="fcPos"></span><button class="mini-btn" onclick="stepCard(1)">הבא ⬅️</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="screen-quiz" class="hidden">
+    <div class="card">
+      <div class="q-count" id="quizCount"></div>
+      <div class="q-kind" id="quizKind"></div>
+      <div id="quizPrompt"></div>
+      <div class="answers" id="quizAnswers"></div>
+      <div class="feedback" id="quizFeedback"></div>
+      <button class="big-btn hidden" id="quizNext" onclick="nextQuizQ()">הלאה ⬅️</button>
+    </div>
+  </div>
+
+  <div id="screen-memory" class="hidden">
+    <div class="card">
+      <div class="q-count">מצאו את הזוגות: ביטוי + הפירוש שלו</div>
+      <div class="memory-grid" id="memGrid"></div>
+    </div>
+  </div>
+
+  <div id="screen-result" class="hidden">
+    <div class="card result-card">
+      <span class="big-emoji" id="resEmoji"></span>
+      <div class="stars" id="resStars"></div>
+      <div class="grade hidden" id="resGrade"></div>
+      <h2 id="resTitle"></h2>
+      <p id="resText"></p>
+      <div id="resExtra"></div>
+      <button class="big-btn" id="resAgain"></button>
+      <button class="big-btn secondary" onclick="goHome()">☔ חזרה לתפריט</button>
+    </div>
+  </div>
+</div>
+
+<div class="party-backdrop hidden" id="partyBackdrop"></div>
+<div class="party-overlay hidden" id="partyOverlay">
+  <div class="party-card">
+    <span class="big-emoji">🌈</span>
+    <h2>השלג נמס והשמש זרחה!</h2>
+    <p>עברת על כל 18 הביטויים: פירוש, השלמה ושימוש. נשאר רק הבוחן המסכם!</p>
+    <button class="big-btn" onclick="closeParty(); startExam();">🎓 לבוחן המסכם!</button>
+    <button class="big-btn secondary" onclick="closeParty()">אחר כך</button>
+  </div>
+</div>
+
+<script>
+const META = { date: "2027-01-03", time: "8:00", storeKey: "winterIdioms_2027-01-03" };
+const VERSION = "גרסה 1 · עודכן 28.12.2026";
+const I = (t, emoji, m, s, pre, word, post, wrong, use) => ({ t, emoji, m, s, pre, word, post, wrong, use });
+const IDIOMS = [
+  I("לוט בערפל", "🌫️", "מצב לא ברור, עמום או בלתי מובן, כמו משהו המכוסה בערפל.", "מצב לא ברור ולא מובן",
+    "לוט ב", "ערפל", "", ["גשם", "שלג", "חושך"], "אף אחד לא יודע מי שבר את החלון בכיתה. העניין עדיין..."),
+  I("מהלך בין הטיפות", "☔", "אדם שנע במיומנות במצב מסובך, מבלי להינזק או להיתקל בקשיים.", "מסתדר במצב מסובך בלי להיפגע",
+    "מהלך בין ה", "טיפות", "", ["עננים", "שלוליות", "ברקים"], "שני החברים שלו רבו, והוא הצליח להישאר חבר של שניהם בלי להסתבך. הוא ממש..."),
+  I("רעם ביום בהיר", "⚡", "אירוע מפתיע ולא צפוי, שקורה פתאום בשעה שהכול נראה רגוע ושקט.", "אירוע מפתיע ולא צפוי",
+    "", "רעם", " ביום בהיר", ["ברק", "גשם", "שלג"], "ההודעה שהמורה עוזבת באמצע השנה נפלה על הכיתה כמו..."),
+  I("סערה בכוס מים", "🥛", "מצב שבו נעשה עניין גדול ממשהו קטן ושולי.", "עושים עניין גדול מדבר קטן",
+    "סערה ב", "כוס", " מים", ["קערת", "דלי", "בקבוק"], "כל הכיתה התווכחה שעה שלמה מי ישב ליד החלון. זו הייתה ממש..."),
+  I("אחרי המבול", "🌊", "התנהגות חסרת אחריות, שבה אין אכפתיות לגבי מה שיקרה בעתיד.", "התנהגות חסרת אחריות, בלי לחשוב על העתיד",
+    "אחרי ה", "מבול", "", ["גשם", "שלג", "ברד"], "הוא בזבז את כל דמי הכיס ביום אחד ולא חשב מה יהיה מחר. מבחינתו..."),
+  I("שלג דאשתקד", "☃️", "דבר שחלף ואינו רלוונטי עוד, משהו שהיה בעבר ואין לו חשיבות כיום.", "דבר מהעבר שכבר לא חשוב",
+    "", "שלג", " דאשתקד", ["גשם", "קור", "ברד"], "הריב שהיה לנו בכיתה ב׳ כבר לא מעניין אף אחד. זה..."),
+  I("קר כקרח", "🧊", "אדיש ומרוחק, חסר רחמים ואמפתיה.", "אדיש ומרוחק, בלי רחמים",
+    "קר כ", "קרח", "", ["שלג", "אבן", "ברד"], "כולם התרגשו ובכו בסוף הסרט, ורק הוא נשאר אדיש לגמרי. הוא היה..."),
+  I("חלף עם הרוח", "🍃", "דבר שנעלם או חלף במהירות, כמו רוח שעוברת ונעלמת.", "נעלם או עבר במהירות",
+    "חלף עם ה", "רוח", "", ["גשם", "ענן", "ברק"], "החופש הגדול נגמר כל כך מהר, כאילו..."),
+  I("גשם זלעפות", "🌧️", "גשם חזק וממושך.", "גשם חזק וממושך",
+    "גשם ", "זלעפות", "", ["ברכה", "כלבים", "כבדים"], "כל הלילה ירד גשם חזק בלי הפסקה. זה היה..."),
+  I("קור כלבים", "🥶", "מזג אוויר קר מאוד ובלתי נעים.", "מזג אוויר קר מאוד ולא נעים",
+    "קור ", "כלבים", "", ["חתולים", "דובים", "זאבים"], "בבוקר היה כל כך קר שלא רצינו לצאת מהמיטה. בחוץ היה..."),
+  I("עננים כבדים", "☁️", "סמל לתקופה קשה או לא פשוטה.", "סמל לתקופה קשה או לא פשוטה",
+    "", "עננים", " כבדים", ["גשמים", "שלגים", "רעמים"], "המשפחה עברה תקופה לא פשוטה, ומעליה ריחפו..."),
+  I("גשמי ברכה", "🌱", "גשם חזק ונחוץ, גשם שמביא איתו ברכה לחקלאות, לטבע ולמקורות המים.", "גשם נחוץ שמועיל לחקלאות ולטבע",
+    "גשמי ", "ברכה", "", ["זלעפות", "שמחה", "חורף"], "אחרי חודשים יבשים ירד סוף-סוף הגשם שהחקלאים חיכו לו. אלה היו..."),
+  I("חזיז ורעם", "🌩️", "מתאר דבר מה חזק ורועש, לרוב מגיע בהפתעה או בעוצמה.", "דבר חזק ורועש שמגיע בהפתעה",
+    "חזיז ו", "רעם", "", ["גשם", "סערה", "ענן"], "הוא פרץ לחדר בצעקות ובטריקת דלת, כמו..."),
+  I("הוציא את הרוח מהמפרשים", "⛵", "מצב שבו נעצרה התקדמות, או איבוד המוטיבציה והמרץ להמשיך במשימה.", "עצר את ההתקדמות ולקח את המוטיבציה",
+    "הוציא את הרוח מה", "מפרשים", "", ["עננים", "בלונים", "גלגלים"], "התלהבנו מהפרויקט, אבל כשאמרו לנו שאין לו סיכוי, זה..."),
+  I("צצים כפטריות אחרי הגשם", "🍄", "דברים שמתפשטים ומתרבים במהירות ובכמות גדולה.", "מתרבים מהר ובכמות גדולה",
+    "צצים כ", "פטריות", " אחרי הגשם", ["פרחים", "שלוליות", "חלזונות"], "בשנה האחרונה נפתחו בעיר המון חנויות גלידה חדשות. הן..."),
+  I("מכר שלג לאסקימואים", "❄️", "מכר דבר־מה שכבר מצוי בשפע ולא צריך ממנו עוד.", "מכר דבר שכבר יש ממנו בשפע",
+    "מכר שלג ל", "אסקימואים", "", ["פינגווינים", "דייגים", "דובים"], "הוא שכנע את השכן לקנות עוד לימונים, למרות שיש לו בחצר עץ לימון מלא. הוא ממש..."),
+  I("השלג יימס והשמש תזרח", "🌤️", "אחרי תקופה קשה תגיע תקופה טובה ומאירה.", "אחרי תקופה קשה תבוא תקופה טובה",
+    "השלג יימס וה", "שמש", " תזרח", ["רוח", "קשת", "לבנה"], "עכשיו קשה לך, אבל אל תדאגי, בסוף..."),
+  I("השקט שלפני הסערה", "🤫", "מצב של רוגע ושקט זמני שמגיע לפני תקופה קשה.", "רוגע זמני לפני תקופה קשה",
+    "ה", "שקט", " שלפני הסערה", ["רעם", "גשם", "ענן"], "הילדים ישבו בשקט מופתי, אבל המורה ידעה שזה רק..."),
+];
+const KINDS = ["meaning", "complete", "use"];
+
+const $ = id => document.getElementById(id);
+function shuffle(arr) { const a = [...arr]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+const store = (() => { try { return JSON.parse(localStorage.getItem(META.storeKey) || "{}"); } catch (e) { return {}; } })();
+store.cov = store.cov || {}; KINDS.forEach(k => store.cov[k] = store.cov[k] || {}); store.score = store.score || 0;
+function saveStore() { try { localStorage.setItem(META.storeKey, JSON.stringify(store)); } catch (e) {} }
+
+let totalScore = store.score, streak = 0;
+const screens = ["menu", "board", "cards", "quiz", "memory", "result"];
+function show(name) {
+  if (name !== "result" && name !== "menu") document.querySelectorAll(".confetti").forEach(el => el.remove());
+  screens.forEach(s => $("screen-" + s).classList.toggle("hidden", s !== name));
+  $("homeBtn").classList.toggle("hidden", name === "menu");
+  document.body.classList.toggle("playing", name !== "menu");
+  window.scrollTo({ top: 0 });
+}
+function goHome() { examMode = false; renderProgress(); show("menu"); maybeCelebrate(); }
+function addScore(n) { totalScore += n; $("totalScore").textContent = totalScore; store.score = totalScore; saveStore(); }
+function setStreak(ok) { streak = ok ? streak + 1 : 0; $("streak").textContent = streak; }
+
+let audioCtx;
+function beep(freq, dur = .15, type = "sine", gain = .15) {
+  try {
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = type; o.frequency.value = freq; g.gain.value = gain; g.gain.exponentialRampToValueAtTime(.001, audioCtx.currentTime + dur);
+    o.connect(g); g.connect(audioCtx.destination); o.start(); o.stop(audioCtx.currentTime + dur);
+  } catch (e) {}
+}
+const sndGood = () => { beep(660, .1); setTimeout(() => beep(880, .15), 90); };
+const sndBad = () => beep(180, .28, "sawtooth", .08);
+const sndWin = () => [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => beep(f, .2), i * 160));
+function confetti(n = 30) {
+  const emojis = ["❄️", "☔", "⚡", "🌧️", "⭐", "🌈", "☃️", "🍄"];
+  for (let i = 0; i < n; i++) {
+    const el = document.createElement("div");
+    el.className = "confetti"; el.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+    el.style.left = Math.random() * 100 + "vw"; el.style.fontSize = (20 + Math.random() * 16) + "px";
+    el.style.animationDuration = (2.5 + Math.random() * 2.5) + "s"; el.style.animationDelay = Math.random() * 0.6 + "s";
+    document.body.appendChild(el); setTimeout(() => el.remove(), 6500);
+  }
+}
+
+/* ===== coverage ===== */
+const isCov = (k, x) => !!store.cov[k][x.t];
+const covCount = k => IDIOMS.filter(x => isCov(k, x)).length;
+const allCovered = () => KINDS.every(k => covCount(k) === IDIOMS.length);
+function cover(k, x) {
+  const was = allCovered();
+  store.cov[k][x.t] = 1;
+  if (!was && allCovered() && !store.celebrated) { store.celebrated = true; store.pendingParty = true; }
+  saveStore(); renderProgress();
+}
+function sample(k, n) {
+  const fresh = shuffle(IDIOMS.filter(x => !isCov(k, x))), seen = shuffle(IDIOMS.filter(x => isCov(k, x)));
+  return shuffle(fresh.concat(seen).slice(0, n));
+}
+function renderProgress() {
+  let done = 0;
+  [["meaning", "covM"], ["complete", "covC"], ["use", "covU"]].forEach(([k, id]) => {
+    const c = covCount(k); done += c;
+    $(id).style.width = (c / IDIOMS.length * 100) + "%"; $(id + "t").textContent = c + "/" + IDIOMS.length;
+  });
+  const total = IDIOMS.length * 3;
+  $("covTotal").textContent = done === total ? "🏆 יודעים את כל הביטויים!" : "סה\"כ: " + Math.round(done / total * 100) + "% מהדרך";
+  store.summary = { done, total }; saveStore();
+  const hasExam = store.examBest != null;
+  $("examLine").classList.toggle("hidden", !hasExam);
+  if (hasExam) $("examLine").textContent = "🎓 ציון בבוחן המסכם: " + (store.examLast != null ? store.examLast : store.examBest) +
+    (store.examCount > 1 ? " · שיא: " + store.examBest + " · " + store.examCount + " ניסיונות" : "");
+  $("versionTag").textContent = VERSION + " · " + IDIOMS.length + " ביטויים";
+}
+function resetProgress() {
+  if (!confirm("לאפס את כל ההתקדמות והניקוד?")) return;
+  ["celebrated", "pendingParty", "examBest", "examLast", "examCount", "examDate", "examHistory"].forEach(k => delete store[k]);
+  KINDS.forEach(k => store.cov[k] = {}); store.score = 0; totalScore = 0; streak = 0;
+  $("totalScore").textContent = 0; $("streak").textContent = 0; saveStore(); renderProgress();
+}
+function maybeCelebrate() {
+  if (!store.pendingParty) return;
+  store.pendingParty = false; saveStore();
+  setTimeout(() => {
+    $("partyBackdrop").classList.remove("hidden"); $("partyOverlay").classList.remove("hidden");
+    for (let w = 0; w < 4; w++) setTimeout(() => confetti(34), w * 900);
+    sndWin();
+  }, 700);
+}
+function closeParty() {
+  $("partyOverlay").classList.add("hidden"); $("partyBackdrop").classList.add("hidden");
+  document.querySelectorAll(".confetti").forEach(el => el.remove());
+}
+
+/* ===== result ===== */
+function showResult({ emoji, stars, grade, title, text, extra, againFn, againLabel, party }) {
+  $("resEmoji").textContent = emoji; $("resStars").textContent = stars || "";
+  $("resGrade").classList.toggle("hidden", grade == null); $("resGrade").textContent = grade != null ? grade : "";
+  $("resTitle").textContent = title; $("resText").textContent = text; $("resExtra").innerHTML = extra || "";
+  $("resAgain").textContent = againLabel; $("resAgain").onclick = againFn;
+  show("result");
+  if (party) { confetti(party); sndWin(); }
+  maybeCelebrate();
+}
+function ratioResult(correct, total, title, againFn, againLabel) {
+  const r = correct / total;
+  showResult({
+    emoji: r >= .9 ? "🏆" : r >= .6 ? "🎉" : "💪", stars: r >= .9 ? "⭐⭐⭐" : r >= .6 ? "⭐⭐" : "⭐", title,
+    text: r >= .9 ? `וואו! ${correct} מתוך ${total}!` : r >= .6 ? `יפה מאוד! ${correct} מתוך ${total}. עוד סיבוב וזה מושלם!` : `${correct} מתוך ${total}. שווה להציץ ב"כל הביטויים" ולנסות שוב.`,
+    againFn, againLabel, party: r >= .9 ? 40 : r >= .6 ? 20 : 0,
+  });
+}
+
+/* ===== board + cards ===== */
+function openBoard() {
+  $("boardList").innerHTML = IDIOMS.map(x => `<div class="idi"><div class="idi-t"><span>${x.emoji} ${x.t}</span>
+    <span class="idi-st"><span class="${isCov("meaning", x) ? "on" : ""}">🎯</span><span class="${isCov("complete", x) ? "on" : ""}">✍️</span><span class="${isCov("use", x) ? "on" : ""}">💬</span></span></div>
+    <div class="idi-m">${x.m}</div></div>`).join("");
+  show("board");
+}
+let fcIdx = 0, fcOpen = false;
+function openCards() { fcIdx = 0; fcOpen = false; renderCard(); show("cards"); }
+function renderCard() {
+  const x = IDIOMS[fcIdx];
+  $("fcT").textContent = "״" + x.t + "״";
+  $("fcEmoji").textContent = fcOpen ? x.emoji : ""; $("fcM").textContent = fcOpen ? x.m : "";
+  $("fcFlip").textContent = fcOpen ? "🙈 להסתיר" : "👀 מה הפירוש?";
+  $("fcPos").textContent = `${fcIdx + 1} / ${IDIOMS.length}`;
+}
+function flipCard() { fcOpen = !fcOpen; renderCard(); }
+function stepCard(d) { fcIdx = (fcIdx + d + IDIOMS.length) % IDIOMS.length; fcOpen = false; renderCard(); }
+
+/* ===== quiz + exam ===== */
+const TYPE_KIND = { m: "meaning", i: "meaning", c: "complete", u: "use" };
+function makeQ(x, type) {
+  const others = shuffle(IDIOMS.filter(o => o !== x)).slice(0, 3);
+  if (type === "c") return { x, type, correct: x.word, opts: shuffle([x.word, ...x.wrong]) };
+  if (type === "m") return { x, type, correct: x.s, opts: shuffle([x.s, ...others.map(o => o.s)]) };
+  return { x, type, correct: x.t, opts: shuffle([x.t, ...others.map(o => o.t)]) };
+}
+let quizQs = [], quizIdx = 0, quizCorrect = 0, quizMode = "meaning", examMode = false, examAns = [], quizLock = false;
+function startQuiz(mode) {
+  examMode = false; quizMode = mode;
+  quizQs = sample(mode, 9).map(x => makeQ(x, mode === "complete" ? "c" : mode === "use" ? "u" : Math.random() < .5 ? "m" : "i"));
+  quizIdx = 0; quizCorrect = 0; show("quiz"); renderQuizQ();
+}
+function startExam() {
+  examMode = true; examAns = [];
+  const types = shuffle(["m", "m", "m", "m", "m", "i", "i", "i", "i", "c", "c", "c", "c", "c", "u", "u", "u", "u"]);
+  quizQs = shuffle(IDIOMS).map((x, i) => makeQ(x, types[i]));
+  quizIdx = 0; quizCorrect = 0; show("quiz"); renderQuizQ();
+}
+function renderQuizQ() {
+  const q = quizQs[quizIdx], x = q.x;
+  $("quizCount").textContent = (examMode ? "🎓 שאלה " : "שאלה ") + `${quizIdx + 1} מתוך ${quizQs.length}`;
+  $("quizKind").textContent = { m: "מה פירוש הביטוי?", i: "איזה ביטוי מתאים לפירוש?", c: "איזו מילה חסרה בביטוי?", u: "איזה ביטוי מתאים למצב?" }[q.type];
+  $("quizPrompt").innerHTML = q.type === "m" ? `<div class="prompt idiom">״${x.t}״</div>`
+    : q.type === "i" ? `<div class="prompt">${x.m}</div>`
+    : q.type === "c" ? `<div class="prompt idiom">${x.pre}<span class="blank"></span>${x.post}</div>`
+    : `<div class="prompt">${x.use}</div>`;
+  $("quizFeedback").innerHTML = ""; $("quizNext").classList.add("hidden");
+  $("quizAnswers").className = "answers" + (q.type === "c" ? " two" : "");
+  $("quizAnswers").innerHTML = "";
+  q.opts.forEach(o => {
+    const b = document.createElement("button");
+    b.className = "ans"; b.textContent = o; b.onclick = () => answerQuiz(b, o);
+    $("quizAnswers").appendChild(b);
+  });
+}
+function answerQuiz(btn, o) {
+  const q = quizQs[quizIdx], x = q.x, ok = o === q.correct;
+  if (examMode) {
+    if (quizLock) return;
+    quizLock = true; btn.classList.add("picked"); beep(520, .07, "sine", .07); examAns.push(o);
+    setTimeout(() => { quizLock = false; quizIdx++; quizIdx < quizQs.length ? renderQuizQ() : finishExam(); }, 230);
+    return;
+  }
+  [...$("quizAnswers").children].forEach(b => { b.disabled = true; if (b.textContent === q.correct) b.classList.add("correct"); });
+  const info = `<small>״${x.t}״ ${x.emoji} — ${x.m}</small>`;
+  if (ok) {
+    quizCorrect++; addScore(10 + Math.min(streak, 5) * 2); setStreak(true); sndGood(); cover(TYPE_KIND[q.type], x);
+    $("quizFeedback").innerHTML = "✅ נכון!" + info;
+  } else {
+    btn.classList.add("wrong"); setStreak(false); sndBad();
+    $("quizFeedback").innerHTML = "❌ לא נורא!" + info;
+  }
+  $("quizNext").classList.remove("hidden");
+}
+function nextQuizQ() {
+  quizIdx++;
+  if (quizIdx < quizQs.length) { renderQuizQ(); return; }
+  const labels = { meaning: ["סיימתם את סיבוב הפירושים!", "🎯 עוד סיבוב"], complete: ["סיימתם את סיבוב ההשלמות!", "✍️ עוד סיבוב"], use: ["סיימתם את סיבוב המצבים!", "💬 עוד סיבוב"] }[quizMode];
+  const mode = quizMode;
+  ratioResult(quizCorrect, quizQs.length, labels[0], () => startQuiz(mode), labels[1]);
+}
+function finishExam() {
+  examMode = false;
+  const wrong = [];
+  quizQs.forEach((q, i) => { if (examAns[i] === q.correct) cover(TYPE_KIND[q.type], q.x); else wrong.push([q, examAns[i]]); });
+  const grade = Math.round((quizQs.length - wrong.length) / quizQs.length * 100);
+  store.examBest = Math.max(store.examBest || 0, grade); store.examLast = grade;
+  store.examCount = (store.examCount || 0) + 1; store.examDate = new Date().toISOString();
+  store.examHistory = (store.examHistory || []).concat([{ grade, date: store.examDate }]).slice(-20);
+  saveStore(); renderProgress();
+  showResult({
+    emoji: grade >= 90 ? "🏆" : grade >= 75 ? "🎉" : grade >= 55 ? "💪" : "📚", grade,
+    title: grade >= 90 ? "מצוין! מוכנים לבוחן!" : grade >= 75 ? "יפה מאוד!" : grade >= 55 ? "בדרך הנכונה!" : "עוד קצת תרגול וזה שם!",
+    text: `עניתם נכון על ${quizQs.length - wrong.length} מתוך ${quizQs.length} שאלות.` + (wrong.length ? " אלה הביטויים שכדאי לחזור עליהם:" : " בלי אף טעות!"),
+    extra: wrong.map(([q, mine]) => `<div class="ex-miss"><b>״${q.x.t}״</b> ${q.x.emoji} — ${q.x.m}<br>ענית: <s>${mine}</s></div>`).join(""),
+    againFn: startExam, againLabel: "🎓 בוחן נוסף", party: grade >= 85 ? 45 : grade >= 55 ? 15 : 0,
+  });
+}
+
+/* ===== memory ===== */
+let memFirst = null, memLock = false, memMatched = 0, memTotal = 0;
+function startMemory() {
+  const xs = sample("meaning", 6);
+  memFirst = null; memLock = false; memMatched = 0; memTotal = xs.length;
+  const cards = shuffle(xs.flatMap(x => [{ x, kind: "t", text: x.t }, { x, kind: "s", text: x.s }]));
+  $("memGrid").innerHTML = "";
+  cards.forEach(c => {
+    const el = document.createElement("button");
+    el.className = "mem-card " + c.kind;
+    el.innerHTML = `<div class="mem-inner"><div class="mem-face mem-back">${c.kind === "t" ? "❄️" : "☔"}</div><div class="mem-face mem-front">${c.text}</div></div>`;
+    el.onclick = () => flipMem(el, c);
+    $("memGrid").appendChild(el);
+  });
+  show("memory");
+}
+function flipMem(el, c) {
+  if (memLock || el.classList.contains("flipped")) return;
+  el.classList.add("flipped"); beep(500, .07, "sine", .07);
+  if (!memFirst) { memFirst = { el, c }; return; }
+  const first = memFirst; memFirst = null;
+  if (first.c.x === c.x && first.c.kind !== c.kind) {
+    first.el.classList.add("matched"); el.classList.add("matched");
+    memMatched++; addScore(15); setStreak(true); sndGood(); cover("meaning", c.x);
+    if (memMatched === memTotal) setTimeout(() => ratioResult(memTotal, memTotal, "זיכרון של אלופים!", startMemory, "🧠 לשחק שוב"), 700);
+  } else {
+    memLock = true; setStreak(false);
+    setTimeout(() => { first.el.classList.remove("flipped"); el.classList.remove("flipped"); memLock = false; }, 1300);
+  }
+}
+
+/* ===== init ===== */
+(function () {
+  const d = new Date(META.date + "T00:00:00"), today = new Date(); today.setHours(0, 0, 0, 0);
+  const days = Math.round((d - today) / 86400000);
+  const dateTxt = d.toLocaleDateString("he-IL", { weekday: "long" }) + ", " + d.getDate() + "." + (d.getMonth() + 1) + "." + d.getFullYear() + " בשעה " + META.time;
+  $("headerSub").innerHTML = "חזרה לבוחן · כיתה ה׳<br>" + (days > 1 ? `הבוחן ב${dateTxt} (עוד ${days} ימים)` : days === 1 ? `הבוחן מחר, ${dateTxt}` : days === 0 ? `הבוחן היום בשעה ${META.time}. בהצלחה! 🍀` : `הבוחן היה ב${dateTxt}`);
+  for (let i = 0; i < 18; i++) {
+    const s = document.createElement("div");
+    s.className = "drop"; s.textContent = i % 4 === 0 ? "❄" : "💧";
+    s.style.left = Math.random() * 100 + "vw"; s.style.fontSize = (8 + Math.random() * 8) + "px";
+    s.style.animationDuration = (5 + Math.random() * 6) + "s"; s.style.animationDelay = (-Math.random() * 10) + "s";
+    document.body.appendChild(s);
+  }
+})();
+$("totalScore").textContent = totalScore;
+renderProgress();
+</script>
+</body>
+</html>
