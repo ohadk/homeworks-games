@@ -102,6 +102,18 @@
   .ex-eq { display: block; text-align: center; font-size: 34px; font-weight: 800; color: #6c4bd8; margin-top: 4px; }
   .ex-note { text-align: center; font-size: 15px; font-weight: 700; color: #156b2a; min-height: 22px; margin-top: 10px; line-height: 1.4; }
 
+  .q-hint { text-align: center; font-size: 16px; font-weight: 700; color: #8a5a00; min-height: 22px; margin: -8px 0 14px; }
+  .pad-q + .q-hint { margin: -4px 0 10px; }
+  .why { margin-top: 8px; }
+  .why-t { font-size: 15px; font-weight: 700; color: #4d4480; margin: 6px 0; }
+  .rv-row.g { background: #f1edfc; border-radius: 8px; padding: 3px 8px; }
+  .stepper-row.compact { gap: 8px; }
+  .compact .stepper .ctl { gap: 3px; }
+  .compact .stepper button { width: 32px; height: 38px; font-size: 22px; }
+  .compact .stepper .val { font-size: 34px; min-width: 44px; }
+  .dv-left { text-align: center; font-weight: 800; color: #b57600; min-height: 24px; margin-bottom: 6px; }
+  .grp-items:empty::before { content: "\00a0"; }
+
   /* table */
   .mtable { direction: ltr; display: grid; grid-template-columns: repeat(11, 1fr); gap: 3px; }
   .mtable > * { aspect-ratio: 1; display: flex; align-items: center; justify-content: center; border-radius: 7px;
@@ -215,7 +227,7 @@
 <div class="container">
   <header>
     <h1>🚀 כוכב הכפל</h1>
-    <p>לומדים את לוח הכפל בעל פה — רואים, שרים ומשחקים!</p>
+    <p>לוח הכפל וחילוק — רואים, שרים ומשחקים!</p>
   </header>
 
   <div class="scorebar">
@@ -231,6 +243,10 @@
         <span class="emoji">🍎</span>
         <span>מה זה בכלל כפל?<small>רואים בעיניים: קבוצות, שורות וחיבור חוזר</small></span>
       </button>
+      <button class="menu-btn" onclick="openDivide()">
+        <span class="emoji">➗</span>
+        <span>מה זה חילוק?<small>מחלקים לקבוצות שוות ורואים את הקשר ללוח הכפל</small></span>
+      </button>
       <button class="menu-btn" onclick="openTable()">
         <span class="emoji">🔢</span>
         <span>הלוח המלא<small>כל לוח הכפל — לוחצים על משבצת ורואים מה מסתתר בה</small></span>
@@ -243,6 +259,7 @@
 
     <div class="card">
       <div class="card-title">🎮 משחקים</div>
+      <div class="chips" id="opChips" style="direction:rtl; margin-bottom:10px"></div>
       <div class="chips" id="tableChips"></div>
       <div class="hint" id="tablesHint"></div>
       <button class="menu-btn" onclick="startQuiz()">
@@ -259,7 +276,7 @@
       </button>
       <button class="menu-btn" onclick="startExam()">
         <span class="emoji">🎓</span>
-        <span>מבחן לוח הכפל<small>20 תרגילים מכל הלוח וציון בסוף</small></span>
+        <span><span id="examTitle"></span><small id="examSub"></small></span>
       </button>
     </div>
 
@@ -268,6 +285,8 @@
       <div class="badges" id="badges"></div>
       <div class="cov-bar"><div id="covBar"></div></div>
       <div class="cov-total" id="covTotal"></div>
+      <div class="cov-bar" style="margin-top:12px"><div id="covBarD" style="background:linear-gradient(90deg,#4aa8ff,#8fd0ff)"></div></div>
+      <div class="cov-total" id="covTotalD" style="color:#1c5fa8"></div>
       <div class="stat-line hidden" id="examLine"></div>
       <div class="hint" style="margin-bottom:0">מדליה נדלקת כשיודעים את כל הכפולות של המספר</div>
       <button class="reset-link" onclick="resetProgress()">איפוס התקדמות</button>
@@ -299,6 +318,37 @@
       <div class="btn-row">
         <button class="big-btn" onclick="exCount()">👆 סופרים יחד</button>
         <button class="big-btn secondary" onclick="exSwap()">🔄 הופכים</button>
+      </div>
+      <div class="tools" style="margin:12px 0 0"><button class="mini-btn voice-toggle" onclick="toggleVoice()"></button></div>
+      <div class="voice-note"></div>
+    </div>
+  </div>
+
+  <!-- ===== DIVIDE ===== -->
+  <div id="screen-divide" class="hidden">
+    <div class="card">
+      <div class="card-title">➗ מה זה חילוק?</div>
+      <div class="stepper-row compact">
+        <div class="stepper">
+          <div class="ctl"><button onclick="dvStep('c',-1)">−</button><span class="val" id="dvC">12</span><button onclick="dvStep('c',1)">+</button></div>
+          <label>כמה יש</label>
+        </div>
+        <span class="times">÷</span>
+        <div class="stepper">
+          <div class="ctl"><button onclick="dvStep('a',-1)">−</button><span class="val" id="dvA">3</span><button onclick="dvStep('a',1)">+</button></div>
+          <label>לכמה קבוצות</label>
+        </div>
+      </div>
+      <div class="ex-sentence" id="dvSentence"></div>
+      <div class="dv-left" id="dvLeft"></div>
+      <div id="dvGroups"></div>
+      <span class="ex-eq ltr" id="dvEq"></span>
+      <span class="ex-add ltr" id="dvSub"></span>
+      <div class="ex-note" id="dvNote"></div>
+      <div class="ex-note" id="dvLink" style="color:#6c4bd8"></div>
+      <div class="btn-row">
+        <button class="big-btn" onclick="dvDeal()">🤲 מחלקים יחד</button>
+        <button class="big-btn secondary" onclick="dvSwap()">🔄 הופכים</button>
       </div>
       <div class="tools" style="margin:12px 0 0"><button class="mini-btn voice-toggle" onclick="toggleVoice()"></button></div>
       <div class="voice-note"></div>
@@ -351,6 +401,7 @@
     <div class="card">
       <div class="q-count" id="quizCount"></div>
       <div class="question"><span class="ltr" id="quizQ"></span></div>
+      <div class="q-hint" id="quizHint"></div>
       <div class="answers" id="quizAnswers"></div>
       <div class="feedback" id="quizFeedback"></div>
       <button class="big-btn hidden" id="quizNext" onclick="nextQuizQ()">לתרגיל הבא ⬅️</button>
@@ -363,6 +414,7 @@
       <div class="sp-stats"><span>⏱️ <span id="spSecs">60</span></span><span>✅ <span id="spCount">0</span></span></div>
       <div class="timerbar"><div id="spBar"></div></div>
       <div class="pad-q"><span id="spQ"></span> <span class="pad-in" id="spIn">&nbsp;</span></div>
+      <div class="q-hint" id="spWhy"></div>
       <div class="keypad" id="spPad"></div>
     </div>
   </div>
@@ -415,7 +467,7 @@
 
 <script>
 /* ================= BASICS ================= */
-const VERSION = "גרסה 4 · עודכן 16.12.2026";
+const VERSION = "גרסה 5 · עודכן 28.12.2026";
 const STORE_KEY = "multGameProgress";
 const ALL = [1,2,3,4,5,6,7,8,9,10];
 const NOTES = [262, 294, 330, 392, 440, 523, 587, 659, 784, 880];
@@ -424,12 +476,13 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 function shuffle(arr) { const a = [...arr]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 
 const store = (() => { try { return JSON.parse(localStorage.getItem(STORE_KEY) || "{}"); } catch (e) { return {}; } })();
-store.facts = store.facts || {}; store.score = store.score || 0; store.tables = store.tables || [];
+store.facts = store.facts || {}; store.dfacts = store.dfacts || {}; store.score = store.score || 0; store.tables = store.tables || [];
+if (!["mul", "div", "mix"].includes(store.op)) store.op = "mul";
 if (store.voice === undefined) store.voice = true;
 function saveStore() { try { localStorage.setItem(STORE_KEY, JSON.stringify(store)); } catch (e) {} }
 
 let totalScore = store.score, streak = 0, currentScreen = "menu";
-const screens = ["menu","explain","table","sing","quiz","speed","memory","exam","result"];
+const screens = ["menu","explain","divide","table","sing","quiz","speed","memory","exam","result"];
 function show(name) {
   currentScreen = name;
   if (name !== "result" && name !== "menu") document.querySelectorAll(".confetti").forEach(el => el.remove());
@@ -439,7 +492,7 @@ function show(name) {
   window.scrollTo({ top: 0 });
 }
 function stopEverything() {
-  exTok++; singTok++; hush();
+  exTok++; singTok++; dvTok++; hush();
   if (spTimer) { clearInterval(spTimer); spTimer = null; }
 }
 function goHome() { stopEverything(); renderProgress(); show("menu"); maybeCelebrate(); }
@@ -525,7 +578,7 @@ function confetti(n = 30) {
 }
 let toastT;
 function toast(msg) {
-  const el = $("toast"); el.textContent = msg; el.classList.add("on");
+  const el = $("toast"); el.innerHTML = msg; el.classList.add("on");
   clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove("on"), 2800);
 }
 function dotsHtml(a, b, max = 200) {
@@ -535,7 +588,33 @@ function dotsHtml(a, b, max = 200) {
 
 /* ================= MASTERY ================= */
 const fkey = (a, b) => a + "x" + b;
-const lvl = f => store.facts[fkey(f[0], f[1])] || 0;
+const facts = op => op === "div" ? store.dfacts : store.facts;
+const lvlOf = q => facts(q.op)[fkey(q.a, q.b)] || 0;
+const qText = q => q.op === "div" ? `${q.a * q.b} ÷ ${q.a}` : `${q.a} × ${q.b}`;
+const qAns = q => q.op === "div" ? q.b : q.a * q.b;
+const qFull = q => `${qText(q)} = ${qAns(q)}`;
+function opSfx(op) { return op === "mul" ? "" : "_" + op; }
+const divDone = () => ALL.reduce((n, a) => n + ALL.filter(b => (store.dfacts[fkey(a, b)] || 0) >= 2).length, 0);
+function markDiv(a, b, ok) {
+  const was = divDone() === 100;
+  (a === b ? [fkey(a, b)] : [fkey(a, b), fkey(b, a)]).forEach(k => {
+    store.dfacts[k] = Math.max(0, Math.min(3, (store.dfacts[k] || 0) + (ok ? 1 : -1)));
+  });
+  if (!was && divDone() === 100) { toast("🏅 יודעים את כל תרגילי החילוק!"); confetti(30); }
+  saveStore(); renderProgress();
+}
+function markQ(q, ok) { q.op === "div" ? markDiv(q.a, q.b, ok) : mark(q.a, q.b, ok); }
+function groupsHtml(a, b) {
+  const size = Math.max(6, Math.min(18, Math.floor(190 / Math.max(a, b)) - 3));
+  const dot = `<i style="width:${size}px;height:${size}px"></i>`;
+  return `<div class="rowsviz">` + Array.from({ length: a }, () =>
+    `<div class="rv-row g"><span class="rv-dots">${dot.repeat(b)}</span><span class="rv-sum last">${b}</span></div>`).join("") + `</div>`;
+}
+function divWhy(q) {
+  const c = q.a * q.b;
+  return `<div class="why"><div class="why-t">${c} מחולקים ל${q.a === 1 ? "קבוצה אחת" : "-" + q.a + " קבוצות שוות"}: ${q.b} בכל קבוצה</div>${groupsHtml(q.a, q.b)}
+    <div class="why-t">🔁 בדיקה בכפל: <span class="ltr">${q.a} × ${q.b} = ${c}</span></div></div>`;
+}
 const rowDone = a => ALL.every(b => (store.facts[fkey(a, b)] || 0) >= 2);
 const doneCount = () => ALL.reduce((n, a) => n + ALL.filter(b => (store.facts[fkey(a, b)] || 0) >= 2).length, 0);
 function mark(a, b, ok) {
@@ -549,24 +628,30 @@ function mark(a, b, ok) {
   saveStore(); renderProgress();
 }
 function renderProgress() {
-  const done = doneCount();
+  const done = doneCount(), dd = divDone();
   $("badges").innerHTML = ALL.map(a => `<span class="bdg${rowDone(a) ? " on" : ""}">${rowDone(a) ? "🏅" : "×"}${a}</span>`).join("");
   $("covBar").style.width = done + "%";
-  $("covTotal").textContent = done === 100 ? "🏆 כל לוח הכפל בראש!" : `יודעים ${done} מתוך 100 תרגילים`;
+  $("covTotal").textContent = done === 100 ? "🏆 כל לוח הכפל בראש!" : `✖️ כפל: יודעים ${done} מתוך 100 תרגילים`;
+  $("covBarD").style.width = dd + "%";
+  $("covTotalD").textContent = dd === 100 ? "🏆 כל תרגילי החילוק בראש!" : `➗ חילוק: יודעים ${dd} מתוך 100 תרגילים`;
   store.summary = { done, total: 100 };
   saveStore();
-  const hasExam = store.examBest != null;
-  $("examLine").classList.toggle("hidden", !hasExam);
-  if (hasExam) $("examLine").textContent = "🎓 ציון במבחן לוח הכפל: " + (store.examLast != null ? store.examLast : store.examBest) +
-    (store.examCount > 1 ? " · שיא: " + store.examBest + " · " + store.examCount + " ניסיונות" : "");
-  $("speedBestTxt").textContent = store.speedBest ? "השיא שלך: " + store.speedBest : "";
+  const lines = [["mul", "לוח הכפל"], ["div", "החילוק"], ["mix", "כפל וחילוק"]].filter(([op]) => store["examBest" + opSfx(op)] != null).map(([op, label]) => {
+    const x = opSfx(op), last = store["examLast" + x] != null ? store["examLast" + x] : store["examBest" + x];
+    return "🎓 ציון במבחן " + label + ": " + last + (store["examCount" + x] > 1 ? " · שיא: " + store["examBest" + x] + " · " + store["examCount" + x] + " ניסיונות" : "");
+  });
+  $("examLine").classList.toggle("hidden", !lines.length);
+  $("examLine").innerHTML = lines.join("<br>");
+  const sb = store["speedBest" + opSfx(store.op)];
+  $("speedBestTxt").textContent = sb ? "השיא שלך: " + sb : "";
   $("versionTag").textContent = VERSION;
   renderTableChips();
 }
 function resetProgress() {
   if (!confirm("לאפס את כל ההתקדמות והניקוד?")) return;
-  ["facts","celebrated","pendingParty","examBest","examLast","examCount","examDate","examHistory","speedBest"].forEach(k => delete store[k]);
-  store.facts = {}; store.score = 0; totalScore = 0; streak = 0;
+  ["facts","dfacts","celebrated","pendingParty"].forEach(k => delete store[k]);
+  ["", "_div", "_mix"].forEach(x => ["examBest","examLast","examCount","examDate","examHistory","speedBest"].forEach(k => delete store[k + x]));
+  store.facts = {}; store.dfacts = {}; store.score = 0; totalScore = 0; streak = 0;
   $("totalScore").textContent = 0; $("streak").textContent = 0;
   saveStore(); renderProgress();
 }
@@ -585,12 +670,21 @@ function closeParty() {
 }
 
 /* ================= TABLE PICKER ================= */
+const OPS = [["mul", "✖️ כפל"], ["div", "➗ חילוק"], ["mix", "🔀 שניהם"]];
 function renderTableChips() {
-  const sel = store.tables;
+  const sel = store.tables, op = store.op, list = [...sel].sort((x, y) => x - y).join(", ");
+  $("opChips").innerHTML = OPS.map(([k, label]) => `<button class="chipb${op === k ? " on" : ""}" onclick="setOp('${k}')">${label}</button>`).join("");
   $("tableChips").innerHTML = ALL.map(a => `<button class="chipb${sel.includes(a) ? " on" : ""}" onclick="toggleTable(${a})">${a}</button>`).join("") +
     `<button class="chipb${sel.length ? "" : " on"}" onclick="toggleTable(0)">הכול</button>`;
-  $("tablesHint").textContent = sel.length ? "מתרגלים את הכפולות של: " + [...sel].sort((x, y) => x - y).join(", ") : "מתרגלים את כל הלוח. אפשר לבחור כפולות מסוימות";
+  $("tablesHint").textContent = op === "div" ? (sel.length ? "מתרגלים חילוק ב: " + list : "מתרגלים את כל תרגילי החילוק. אפשר לבחור במה מחלקים")
+    : op === "mix" ? (sel.length ? "מתרגלים כפל וחילוק עם: " + list : "מתרגלים כפל וחילוק מכל הלוח")
+    : (sel.length ? "מתרגלים את הכפולות של: " + list : "מתרגלים את כל הלוח. אפשר לבחור כפולות מסוימות");
+  $("examTitle").textContent = op === "div" ? "מבחן חילוק" : op === "mix" ? "מבחן כפל וחילוק" : "מבחן לוח הכפל";
+  $("examSub").textContent = op === "div" ? "20 תרגילי חילוק מכל הלוח וציון בסוף" : op === "mix" ? "10 תרגילי כפל ו-10 תרגילי חילוק, וציון בסוף" : "20 תרגילים מכל הלוח וציון בסוף";
+  const sb = store["speedBest" + opSfx(op)];
+  $("speedBestTxt").textContent = sb ? "השיא שלך: " + sb : "";
 }
+function setOp(k) { store.op = k; saveStore(); renderTableChips(); }
 function toggleTable(a) {
   if (a === 0) store.tables = [];
   else store.tables = store.tables.includes(a) ? store.tables.filter(x => x !== a) : store.tables.concat([a]);
@@ -599,19 +693,19 @@ function toggleTable(a) {
 }
 function pool() {
   const t = store.tables.length ? store.tables : ALL, out = [];
-  t.forEach(a => ALL.forEach(b => out.push([a, b])));
+  (store.op === "mix" ? ["mul", "div"] : [store.op]).forEach(op => t.forEach(a => ALL.forEach(b => out.push({ a, b, op }))));
   return out;
 }
 function pickFacts(n) {
-  const p = shuffle(pool()).sort((x, y) => lvl(x) - lvl(y));
+  const p = shuffle(pool()).sort((x, y) => lvlOf(x) - lvlOf(y));
   const out = p.slice(0, n);
   while (out.length < n) out.push(p[Math.floor(Math.random() * p.length)]);
   return shuffle(out);
 }
 function weightedFact(prev) {
-  const p = pool().filter(f => !prev || f[0] !== prev[0] || f[1] !== prev[1]);
-  const w = p.map(f => 4 - Math.min(3, lvl(f)));
-  let r = Math.random() * w.reduce((s, x) => s + x, 0);
+  const p = pool().filter(f => !prev || f.a !== prev.a || f.b !== prev.b || f.op !== prev.op);
+  const w = p.map(f => 4 - Math.min(3, lvlOf(f)));
+  let r = Math.random() * w.reduce((x, y) => x + y, 0);
   for (let i = 0; i < p.length; i++) { r -= w[i]; if (r <= 0) return p[i]; }
   return p[p.length - 1];
 }
@@ -658,6 +752,56 @@ async function exCount() {
   await say(sentence(exA, exB));
 }
 
+/* ================= EXPLAIN DIVISION ================= */
+let dvA = 3, dvB = 4, dvEmoji = "🍪", dvTok = 0;
+function openDivide() {
+  dvEmoji = shuffle(["🍪", "🍎", "⭐", "🎈", "🍓", "🐠", "🌸", "🍬"])[0];
+  dvTok++; renderDivide(); updateVoiceUi(); show("divide");
+}
+function renderDivide(note, dealing) {
+  const c = dvA * dvB;
+  $("dvC").textContent = c; $("dvA").textContent = dvA;
+  $("dvSentence").textContent = `מחלקים ${c} ל${dvA === 1 ? "קבוצה אחת" : "-" + dvA + " קבוצות שוות"}`;
+  const size = Math.max(12, Math.min(30, Math.floor(215 / dvB)));
+  $("dvGroups").innerHTML = Array.from({ length: dvA }, (_, i) =>
+    `<div class="grp" id="dg${i}"><span class="grp-items" id="dgi${i}" style="font-size:${size}px">${dealing ? "" : dvEmoji.repeat(dvB)}</span><span class="grp-sum" id="dgs${i}">${dealing ? 0 : dvB}</span></div>`).join("");
+  $("dvLeft").textContent = dealing ? `🧺 נשארו לחלק: ${c}` : "";
+  $("dvEq").textContent = `${c} ÷ ${dvA} = ${dealing ? "?" : dvB}`;
+  $("dvSub").textContent = dealing ? "" : [c].concat(Array(dvB).fill(dvA)).join(" − ") + " = 0";
+  $("dvNote").textContent = dealing ? "" : (note || `בכל סיבוב נותנים אחד לכל קבוצה, כלומר מורידים ${dvA}. אחרי ${dvB === 1 ? "סיבוב אחד" : dvB + " סיבובים"} לא נשאר כלום, ובכל קבוצה יש ${dvB}.`);
+  $("dvLink").innerHTML = dealing ? "" : `🔁 חילוק הוא ההפך מכפל: <span class="ltr">${dvA} × ${dvB} = ${c}</span>, ולכן <span class="ltr">${c} ÷ ${dvA} = ${dvB}</span>.`;
+}
+function dvStep(which, d) {
+  dvTok++; hush();
+  if (which === "c") dvB = Math.max(1, Math.min(10, dvB + d)); else dvA = Math.max(1, Math.min(10, dvA + d));
+  renderDivide();
+}
+function dvSwap() {
+  dvTok++; hush();
+  [dvA, dvB] = [dvB, dvA];
+  renderDivide(`הפכנו: עכשיו מחלקים ל${dvA === 1 ? "קבוצה אחת" : "-" + dvA + " קבוצות"}, ובכל קבוצה יש ${dvB}. זה אותו תרגיל כפל!`);
+}
+async function dvDeal() {
+  const tok = ++dvTok; hush(); renderDivide(null, true);
+  let left = dvA * dvB;
+  await sleep(500);
+  for (let r = 1; r <= dvB; r++) {
+    if (tok !== dvTok) return;
+    for (let i = 0; i < dvA; i++) { $("dgi" + i).textContent = dvEmoji.repeat(r); $("dgs" + i).textContent = r; $("dg" + i).classList.add("lit"); }
+    left -= dvA;
+    $("dvLeft").textContent = `🧺 נשארו לחלק: ${left}`;
+    beep(NOTES[(r - 1) % 10], .2, "triangle", .1);
+    await sleep(330);
+    if (tok !== dvTok) return;
+    for (let i = 0; i < dvA; i++) $("dg" + i).classList.remove("lit");
+    await sleep(270);
+  }
+  if (tok !== dvTok) return;
+  const c = dvA * dvB;
+  renderDivide();
+  await say(`${heb(c)} חלקי ${heb(dvA)} שווה ${heb(dvB)}`);
+}
+
 /* ================= FULL TABLE ================= */
 let tblSel = null, tblHide = false, tblRevealed = {}, tblFlip = false;
 function openTable() { tblSel = null; tblRevealed = {}; renderTable(); renderTblPanel(); updateVoiceUi(); show("table"); }
@@ -699,6 +843,7 @@ function renderTblPanel() {
     <span class="tp-sum ltr">${sum}</span>
     <div class="tp-why">💡 כפל הוא חיבור שחוזר על עצמו. ${rows === 1 ? `${per} פעם אחת זה פשוט ${per}.` : `במקום לחבר ${per} ${timesWord(rows)}, כותבים בקיצור <span class="ltr">${rows} × ${per}</span>.`}</div>
     <div class="tp-why">👀 ${tblFlip ? "בשורה" : "בעמודה"} עם המסגרת הזהובה בלוח רואים את הקפיצות של ${per}: <span class="ltr">${jumpsTxt}</span></div>
+    <div class="tp-why">➗ ומכאן גם חילוק: <span class="ltr">${c} ÷ ${a} = ${b}</span>${a === b ? "" : ` · <span class="ltr">${c} ÷ ${b} = ${a}</span>`}</div>
     ${a === b ? "" : `<button class="mini-btn" style="margin-top:10px" onclick="flipTbl()">${tblFlip ? `🔄 חזרה ל-<span class="ltr">${a} × ${b}</span>` : `🔄 ומה אם הופכים? <span class="ltr">${b} × ${a}</span>`}</button>`}`;
 }
 function flipTbl() { tblFlip = !tblFlip; renderTable(); renderTblPanel(); }
@@ -785,10 +930,13 @@ function ratioResult(correct, total, title, againFn, againLabel) {
 /* ================= QUIZ ================= */
 let quizQs = [], quizIdx = 0, quizCorrect = 0;
 function makeQuizQ(f) {
-  const [a, b] = f, c = a * b;
-  const missing = Math.random() < .3 && a > 1;
-  let answer, cand, text;
-  if (missing) {
+  const { a, b } = f, c = a * b;
+  let answer, cand, text, hint = "";
+  if (f.op === "div") {
+    if (Math.random() < .25 && b > 1) { answer = a; text = `${c} ÷ ? = ${b}`; hint = `${b} כפול כמה זה ${c}?`; }
+    else { answer = b; text = `${c} ÷ ${a} = ?`; hint = `${a} כפול כמה זה ${c}?`; }
+    cand = [answer + 1, answer - 1, answer + 2, answer - 2, ...shuffle(ALL)];
+  } else if (Math.random() < .3 && a > 1) {
     answer = b; text = `${a} × ? = ${c}`;
     cand = [b + 1, b - 1, b + 2, b - 2, ...shuffle(ALL)];
   } else {
@@ -797,7 +945,7 @@ function makeQuizQ(f) {
   }
   const opts = [answer];
   cand.forEach(x => { if (opts.length < 4 && x > 0 && x <= 100 && !opts.includes(x)) opts.push(x); });
-  return { f, text, answer, opts: shuffle(opts) };
+  return { f, text, answer, opts: shuffle(opts), hint };
 }
 function setTrail(pct) { $("trailFill").style.width = (pct * 100) + "%"; $("climber").style.right = (pct * 100) + "%"; }
 function startQuiz() { quizQs = pickFacts(10).map(makeQuizQ); quizIdx = 0; quizCorrect = 0; show("quiz"); renderQuizQ(); }
@@ -805,6 +953,7 @@ function renderQuizQ() {
   const q = quizQs[quizIdx];
   $("quizCount").textContent = `תרגיל ${quizIdx + 1} מתוך ${quizQs.length}`;
   $("quizQ").textContent = q.text;
+  $("quizHint").textContent = q.hint ? "💡 חושבים: " + q.hint : "";
   $("quizFeedback").innerHTML = "";
   $("quizNext").classList.add("hidden");
   $("quizAnswers").innerHTML = "";
@@ -817,17 +966,14 @@ function renderQuizQ() {
   setTrail(quizIdx / quizQs.length);
 }
 function answerQuiz(btn, opt) {
-  const q = quizQs[quizIdx], [a, b] = q.f, ok = opt === q.answer;
+  const q = quizQs[quizIdx], f = q.f, { a, b } = f, ok = opt === q.answer;
   [...$("quizAnswers").children].forEach(x => { x.disabled = true; if (Number(x.textContent) === q.answer) x.classList.add("correct"); });
-  const eq = `<span class="ltr">${a} × ${b} = ${a * b}</span>`;
-  if (ok) {
-    quizCorrect++; addScore(10 + Math.min(streak, 5) * 2); setStreak(true); sndGood();
-    $("quizFeedback").innerHTML = `✅ נכון! ${eq}`;
-  } else {
-    btn.classList.add("wrong"); setStreak(false); sndBad();
-    $("quizFeedback").innerHTML = `❌ כמעט! ${eq}<span class="fact">${a === 1 ? "שורה אחת" : a + " שורות"} של ${b}:</span>${dotsHtml(a, b, 170)}`;
-  }
-  mark(a, b, ok);
+  const eq = `<span class="ltr">${qFull(f)}</span>`;
+  if (ok) { quizCorrect++; addScore(10 + Math.min(streak, 5) * 2); setStreak(true); sndGood(); }
+  else { btn.classList.add("wrong"); setStreak(false); sndBad(); }
+  $("quizFeedback").innerHTML = (ok ? "✅ נכון! " : "❌ כמעט! ") + eq + (f.op === "div" ? divWhy(f)
+    : ok ? "" : `<span class="fact">${a === 1 ? "שורה אחת" : a + " שורות"} של ${b}:</span>${dotsHtml(a, b, 170)}`);
+  markQ(f, ok);
   $("quizNext").classList.remove("hidden");
 }
 function nextQuizQ() {
@@ -868,35 +1014,37 @@ function startSpeed() {
 }
 function nextSpeed() {
   spFact = weightedFact(spFact); spInput = "";
-  $("spQ").textContent = `${spFact[0]} × ${spFact[1]} =`;
+  $("spQ").textContent = qText(spFact) + " =";
   $("spIn").className = "pad-in"; $("spIn").innerHTML = "&nbsp;";
+  $("spWhy").innerHTML = spFact.op === "div" ? `💡 ${spFact.a} כפול כמה זה ${spFact.a * spFact.b}?` : "";
 }
 function speedKey(k) {
   if (spLock || currentScreen !== "speed") return;
   if (k === "act") { setStreak(false); nextSpeed(); return; }
   if (k === "back") spInput = spInput.slice(0, -1); else spInput += k;
   $("spIn").innerHTML = spInput || "&nbsp;";
-  const [a, b] = spFact, c = String(a * b);
+  const f = spFact, c = String(qAns(f));
   if (spInput.length < c.length) return;
   spLock = true;
   if (spInput === c) {
     spCount++; $("spCount").textContent = spCount; addScore(5); setStreak(true); beep(880, .08);
-    $("spIn").classList.add("ok"); mark(a, b, true);
+    $("spIn").classList.add("ok"); markQ(f, true);
     setTimeout(() => { spLock = false; if (currentScreen === "speed") nextSpeed(); }, 160);
   } else {
-    setStreak(false); sndBad(); mark(a, b, false);
+    setStreak(false); sndBad(); markQ(f, false);
     $("spIn").classList.add("bad"); $("spIn").textContent = c;
-    setTimeout(() => { spLock = false; if (currentScreen === "speed") nextSpeed(); }, 900);
+    if (f.op === "div") $("spWhy").innerHTML = `כי <span class="ltr">${f.a} × ${f.b} = ${f.a * f.b}</span>`;
+    setTimeout(() => { spLock = false; if (currentScreen === "speed") nextSpeed(); }, f.op === "div" ? 1700 : 900);
   }
 }
 function endSpeed() {
   clearInterval(spTimer); spTimer = null;
-  const record = spCount > (store.speedBest || 0);
-  if (record) { store.speedBest = spCount; saveStore(); }
+  const key = "speedBest" + opSfx(store.op), record = spCount > (store[key] || 0);
+  if (record) { store[key] = spCount; saveStore(); }
   showResult({
     emoji: record && spCount > 0 ? "🏆" : "⏱️", stars: spCount >= 20 ? "⭐⭐⭐" : spCount >= 10 ? "⭐⭐" : "⭐",
     title: record && spCount > 0 ? "שיא חדש!" : "נגמר הזמן!",
-    text: `פתרתם ${spCount} תרגילים בדקה אחת.` + (record ? "" : ` השיא שלכם: ${store.speedBest || 0}.`),
+    text: `פתרתם ${spCount} תרגילים בדקה אחת.` + (record ? "" : ` השיא שלכם: ${store[key] || 0}.`),
     againFn: startSpeed, againLabel: "⏱️ עוד מרוץ", party: record && spCount > 0 ? 30 : 0,
   });
   renderProgress();
@@ -905,18 +1053,18 @@ function endSpeed() {
 /* ================= MEMORY ================= */
 let memFirst = null, memLock = false, memMatched = 0, memTotal = 0;
 function startMemory() {
-  const seen = new Set(), facts = [];
-  pickFacts(40).forEach(f => { const c = f[0] * f[1]; if (facts.length < 6 && !seen.has(c)) { seen.add(c); facts.push(f); } });
-  memFirst = null; memLock = false; memMatched = 0; memTotal = facts.length;
-  const cards = shuffle(facts.flatMap(f => [
-    { v: f[0] * f[1], a: f[0], b: f[1], text: `${f[0]} × ${f[1]}`, kind: "q" },
-    { v: f[0] * f[1], a: f[0], b: f[1], text: String(f[0] * f[1]), kind: "r" },
+  const seen = new Set(), picked = [];
+  pickFacts(60).forEach(f => { const v = qAns(f); if (picked.length < 6 && !seen.has(v)) { seen.add(v); picked.push(f); } });
+  memFirst = null; memLock = false; memMatched = 0; memTotal = picked.length;
+  const cards = shuffle(picked.flatMap(f => [
+    { v: qAns(f), f, text: qText(f), kind: "q" },
+    { v: qAns(f), f, text: String(qAns(f)), kind: "r" },
   ]));
   $("memGrid").innerHTML = "";
   cards.forEach(c => {
     const el = document.createElement("button");
     el.className = "mem-card " + c.kind;
-    el.innerHTML = `<div class="mem-inner"><div class="mem-face mem-back">${c.kind === "q" ? "✖️" : "⭐"}</div><div class="mem-face mem-front">${c.text}</div></div>`;
+    el.innerHTML = `<div class="mem-inner"><div class="mem-face mem-back">${c.kind === "r" ? "⭐" : c.f.op === "div" ? "➗" : "✖️"}</div><div class="mem-face mem-front">${c.text}</div></div>`;
     el.onclick = () => flipMem(el, c);
     $("memGrid").appendChild(el);
   });
@@ -929,7 +1077,8 @@ function flipMem(el, c) {
   const first = memFirst; memFirst = null;
   if (first.c.v === c.v && first.c.kind !== c.kind) {
     first.el.classList.add("matched"); el.classList.add("matched");
-    memMatched++; addScore(15); setStreak(true); sndGood(); mark(c.a, c.b, true);
+    memMatched++; addScore(15); setStreak(true); sndGood(); markQ(c.f, true);
+    if (c.f.op === "div" && memMatched < memTotal) toast(`<span class="ltr">${qFull(c.f)}</span>, כי <span class="ltr">${c.f.a} × ${c.f.b} = ${c.f.a * c.f.b}</span>`);
     if (memMatched === memTotal) setTimeout(() => ratioResult(memTotal, memTotal, "זיכרון של אסטרונאוטים!", startMemory, "🧠 לשחק שוב"), 600);
   } else {
     memLock = true; setStreak(false);
@@ -938,11 +1087,12 @@ function flipMem(el, c) {
 }
 
 /* ================= EXAM ================= */
-let exFacts = [], exIdx = 0, exAns = [], exInput = "";
+let exFacts = [], exIdx = 0, exAns = [], exInput = "", exOp = "mul";
 function startExam() {
-  const all = [];
-  ALL.forEach(a => ALL.forEach(b => { if (a > 1 && b > 1) all.push([a, b]); }));
-  exFacts = shuffle(all).slice(0, 20); exIdx = 0; exAns = [];
+  const all = op => { const out = []; ALL.forEach(a => ALL.forEach(b => { if (a > 1 && b > 1) out.push({ a, b, op }); })); return shuffle(out); };
+  exOp = store.op;
+  exFacts = exOp === "mix" ? shuffle(all("mul").slice(0, 10).concat(all("div").slice(0, 10))) : all(exOp).slice(0, 20);
+  exIdx = 0; exAns = [];
   buildPad("exPad", "✔", examKey);
   show("exam"); renderExamQ();
 }
@@ -950,7 +1100,7 @@ function renderExamQ() {
   exInput = "";
   $("exCount").textContent = `תרגיל ${exIdx + 1} מתוך ${exFacts.length}`;
   $("exBar").style.width = (exIdx / exFacts.length * 100) + "%";
-  $("exQ").textContent = `${exFacts[exIdx][0]} × ${exFacts[exIdx][1]} =`;
+  $("exQ").textContent = qText(exFacts[exIdx]) + " =";
   $("exIn").innerHTML = "&nbsp;";
 }
 function examKey(k) {
@@ -967,19 +1117,21 @@ function examKey(k) {
 }
 function finishExam() {
   const wrong = [];
-  exFacts.forEach(([a, b], i) => { const ok = exAns[i] === a * b; mark(a, b, ok); if (!ok) wrong.push([a, b, exAns[i]]); });
-  const grade = Math.round((exFacts.length - wrong.length) / exFacts.length * 100);
-  store.examBest = Math.max(store.examBest || 0, grade);
-  store.examLast = grade;
-  store.examCount = (store.examCount || 0) + 1;
-  store.examDate = new Date().toISOString();
-  store.examHistory = (store.examHistory || []).concat([{ grade, date: store.examDate }]).slice(-20);
+  exFacts.forEach((f, i) => { const ok = exAns[i] === qAns(f); markQ(f, ok); if (!ok) wrong.push([f, exAns[i]]); });
+  const grade = Math.round((exFacts.length - wrong.length) / exFacts.length * 100), x = opSfx(exOp);
+  store["examBest" + x] = Math.max(store["examBest" + x] || 0, grade);
+  store["examLast" + x] = grade;
+  store["examCount" + x] = (store["examCount" + x] || 0) + 1;
+  store["examDate" + x] = new Date().toISOString();
+  store["examHistory" + x] = (store["examHistory" + x] || []).concat([{ grade, date: store["examDate" + x] }]).slice(-20);
   saveStore(); renderProgress();
+  const what = exOp === "div" ? "בחילוק" : exOp === "mix" ? "בכפל ובחילוק" : "בלוח הכפל";
   showResult({
     emoji: grade >= 90 ? "🏆" : grade >= 75 ? "🎉" : grade >= 55 ? "💪" : "📚", grade,
-    title: grade >= 90 ? "מצוין! שולטים בלוח הכפל!" : grade >= 75 ? "יפה מאוד!" : grade >= 55 ? "בדרך הנכונה!" : "עוד קצת תרגול וזה שם!",
+    title: grade >= 90 ? `מצוין! שולטים ${what}!` : grade >= 75 ? "יפה מאוד!" : grade >= 55 ? "בדרך הנכונה!" : "עוד קצת תרגול וזה שם!",
     text: `פתרתם נכון ${exFacts.length - wrong.length} מתוך ${exFacts.length} תרגילים.` + (wrong.length ? " אלה התרגילים שכדאי לחזור עליהם:" : " בלי אף טעות!"),
-    extra: wrong.map(([a, b, mine]) => `<div class="ex-miss"><span class="ltr">${a} × ${b} = <b>${a * b}</b></span> &nbsp; (ענית <s>${mine}</s>)</div>`).join(""),
+    extra: wrong.map(([f, mine]) => `<div class="ex-miss"><span class="ltr">${qText(f)} = <b>${qAns(f)}</b></span> &nbsp; (ענית <s>${mine}</s>)` +
+      (f.op === "div" ? `<br>כי <span class="ltr">${f.a} × ${f.b} = ${f.a * f.b}</span>` : "") + `</div>`).join(""),
     againFn: startExam, againLabel: "🎓 מבחן נוסף", party: grade >= 85 ? 45 : grade >= 55 ? 15 : 0,
   });
 }
