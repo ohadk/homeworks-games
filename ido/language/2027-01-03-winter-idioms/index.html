@@ -117,11 +117,20 @@
   .home-link { position: absolute; top: 12px; right: 12px; z-index: 10; background: #fbfcff; border: none; border-radius: 999px; padding: 10px 14px;
     font-weight: 800; font-size: 14px; cursor: pointer; box-shadow: 0 4px 0 rgba(0,0,0,.25); color: #1b2550; }
   .hidden { display: none !important; }
+  .top-nav { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin: 0 0 14px; }
+  .top-nav a { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; padding: 8px 18px;
+    background: #fff; color: #1a2b4a; text-decoration: none; border-radius: 999px; font-size: 16px; font-weight: 800;
+    box-shadow: 0 4px 0 rgba(0,0,0,.22); -webkit-tap-highlight-color: transparent; }
+  .top-nav a:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(0,0,0,.22); }
 </style>
 </head>
 <body>
 <button class="home-link hidden" id="homeBtn" onclick="goHome()">☔ תפריט</button>
 <div class="container">
+  <nav class="top-nav" id="topNav">
+    <a href="../../../#h1">🏠 מסך הבית</a>
+    <a href="../../../">🔁 החלפת כיתה</a>
+  </nav>
   <header>
     <h1>🌧️ ביטויים לבוחן אקלים</h1>
     <p id="headerSub"></p>
@@ -155,7 +164,6 @@
       <button class="link-btn" onclick="resetProgress()">איפוס התקדמות</button>
     </div>
     <div class="version-tag" id="versionTag"></div>
-    <a class="home-page-link" href="../../../#h1">🏠 לכל התרגולים</a>
   </div>
 
   <div id="screen-board" class="hidden">
@@ -225,7 +233,7 @@
 
 <script>
 const META = { date: "2027-01-03", time: "8:00", storeKey: "winterIdioms_2027-01-03" };
-const VERSION = "גרסה 2 · עודכן 28.12.2026";
+const VERSION = "גרסה 3 · עודכן 28.12.2026";
 const I = (t, emoji, m, s, pre, word, post, wrong, use) => ({ t, emoji, m, s, pre, word, post, wrong, use });
 const IDIOMS = [
   I("לוט בערפל", "🌫️", "מצב לא ברור, עמום או בלתי מובן, כמו משהו המכוסה בערפל.", "מצב לא ברור ולא מובן",
@@ -279,6 +287,7 @@ function show(name) {
   if (name !== "result" && name !== "menu") document.querySelectorAll(".confetti").forEach(el => el.remove());
   screens.forEach(s => $("screen-" + s).classList.toggle("hidden", s !== name));
   $("homeBtn").classList.toggle("hidden", name === "menu");
+  $("topNav").classList.toggle("hidden", name !== "menu");
   document.body.classList.toggle("playing", name !== "menu");
   window.scrollTo({ top: 0 });
 }

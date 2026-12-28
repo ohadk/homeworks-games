@@ -158,6 +158,11 @@
     border-radius: 999px; padding: 10px 14px; font-family: inherit; font-weight: 800; font-size: 14px;
     cursor: pointer; box-shadow: 0 4px 0 rgba(0,0,0,.15); color: #1a2b4a; }
   .hidden { display: none !important; }
+  .top-nav { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin: 0 0 14px; }
+  .top-nav a { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; padding: 8px 18px;
+    background: #fff; color: #1a2b4a; text-decoration: none; border-radius: 999px; font-size: 16px; font-weight: 800;
+    box-shadow: 0 4px 0 rgba(0,0,0,.22); -webkit-tap-highlight-color: transparent; }
+  .top-nav a:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(0,0,0,.22); }
 </style>
 </head>
 <body>
@@ -166,6 +171,10 @@
 <button class="home-link hidden" id="homeBtn" onclick="goHome()">🏠 תפריט</button>
 
 <div class="container">
+  <nav class="top-nav" id="topNav">
+    <a href="../../../#h1">🏠 מסך הבית</a>
+    <a href="../../../">🔁 החלפת כיתה</a>
+  </nav>
   <header>
     <h1>🌋 מסע סביב הים התיכון 🌊</h1>
     <p>משחק חזרה למבחן בגאוגרפיה — בהצלחה!</p>
@@ -213,7 +222,6 @@
       💡 טיפ: כל סיבוב מביא קודם שאלות שעוד לא ענית עליהן נכון — שחקו עד שהפסים מתמלאים!
     </div>
     <div class="version-tag" id="versionTag"></div>
-    <a href="../../../#h1" style="display:block; text-align:center; margin-top:8px; color:#dceeff; font-size:14px; font-weight:700;">🏠 לכל התרגולים</a>
   </div>
 
   <!-- ===== QUIZ ===== -->
@@ -540,7 +548,7 @@ const THEME = {"party": ["🌊", "🌋", "🏝️", "⛵", "🐬", "🐚", "⭐"
   .forEach(([pool, topics]) => { if (pool.length !== topics.length) throw new Error('topic map length mismatch'); pool.forEach((x, i) => x.topic = topics[i]); });
 
 /* ================= STATE ================= */
-const VERSION = "גרסה 6 · עודכן 23.11.2026";
+const VERSION = "גרסה 7 · עודכן 28.12.2026";
 const store = (() => { try { return JSON.parse(localStorage.getItem("geoGameProgress") || "{}"); } catch (e) { return {}; } })();
 store.quiz = store.quiz || {}; store.tf = store.tf || {}; store.pairs = store.pairs || {}; store.score = store.score || 0;
 function saveStore() { try { localStorage.setItem("geoGameProgress", JSON.stringify(store)); } catch (e) {} }
@@ -601,6 +609,7 @@ const screens = ["menu","quiz","tf","memory","result","review","exam","examres"]
 function show(name) {
   screens.forEach(s => $("screen-"+s).classList.toggle("hidden", s !== name));
   $("homeBtn").classList.toggle("hidden", name === "menu");
+  $("topNav").classList.toggle("hidden", name !== "menu");
   document.body.classList.toggle("playing", name !== "menu");
   window.scrollTo({ top: 0, behavior: "smooth" });
 }

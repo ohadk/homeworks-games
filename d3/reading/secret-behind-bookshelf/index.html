@@ -93,10 +93,19 @@
   .confetti { position: fixed; top: -12px; z-index: 50; font-size: 22px; animation: fall linear forwards; pointer-events: none; }
   @keyframes fall { to { transform: translateY(110vh) rotate(720deg); } }
   .hidden { display: none !important; }
+  .top-nav { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin: 0 0 14px; }
+  .top-nav a { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; padding: 8px 18px;
+    background: #fff; color: #1a2b4a; text-decoration: none; border-radius: 999px; font-size: 16px; font-weight: 800;
+    box-shadow: 0 4px 0 rgba(0,0,0,.22); -webkit-tap-highlight-color: transparent; }
+  .top-nav a:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(0,0,0,.22); }
 </style>
 </head>
 <body>
 <div class="container">
+  <nav class="top-nav" id="topNav">
+    <a href="../../../#d3">🏠 מסך הבית</a>
+    <a href="../../../">🔁 החלפת כיתה</a>
+  </nav>
   <header>
     <h1>📖 הסוד שמאחורי מדף הספרים</h1>
     <p>משימת קריאה לכיתה ד׳ · קוראים 10 פעמים עם שעון עצר</p>
@@ -126,7 +135,6 @@
       <button class="link-btn" onclick="resetAll()">התחלה מחדש (מוחק את כל התוצאות)</button>
     </div>
     <div class="version-tag" id="versionTag"></div>
-    <a class="home-page-link" href="../../../#d3">🏠 לכל התרגולים</a>
   </div>
 
   <!-- ===== READING ===== -->
@@ -167,7 +175,7 @@
 </div>
 
 <script>
-const VERSION = "גרסה 1 · עודכן 24.12.2026";
+const VERSION = "גרסה 2 · עודכן 28.12.2026";
 const STORE_KEY = "readTask_secret-bookshelf";
 const TITLE = "הסוד שמאחורי מדף הספרים";
 const TOTAL = 10;
@@ -265,6 +273,7 @@ const screens = ["menu", "read", "quiz", "done"];
 function show(name) {
   screens.forEach(s => $("screen-" + s).classList.toggle("hidden", s !== name));
   document.body.classList.toggle("playing", name !== "menu");
+  $("topNav").classList.toggle("hidden", name !== "menu");
   window.scrollTo({ top: 0 });
 }
 
